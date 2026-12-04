@@ -2,6 +2,7 @@ import React from "react"
 import { useLongPress } from "./hooks/useLongPress"
 import { useBackLayer } from "./data/backLayers"
 import { autoplayGifsOn } from "./autoplayGifs"
+import { setCssVars } from "./dom-vars"
 
 // ── Shared media components — used by article and thread readers ────────────
 // Split out of reader-utils.tsx ([Cleaning] file-size TODO): these 5
@@ -76,15 +77,19 @@ export function LazyReaderImage({
   }, [src]);
 
   const isLoaded = active && loaded;
+  // an unloaded picture that was on screen before keeps its height (reader.css .is-reserved)
+  const reserved = !active && reservedHeight > 0;
+  React.useLayoutEffect(() => {
+    setCssVars(ref.current, { "--reserved-h": reserved ? `${reservedHeight}px` : null });
+  }, [reserved, reservedHeight]);
 
   return (
     <img
       ref={ref}
-      className={`${className}${isLoaded ? " is-loaded" : " is-pending"}${onLongPress ? " reader-img-pressable" : ""}`}
+      className={`${className}${isLoaded ? " is-loaded" : " is-pending"}${onLongPress ? " reader-img-pressable" : ""}${reserved ? " is-reserved" : ""}`}
       data-revealable="1"
       src={active ? src : undefined}
       data-src={!active ? src : undefined}
-      style={!active && reservedHeight ? { minHeight: `${reservedHeight}px` } : undefined}
       alt={alt}
       loading="lazy"
       decoding="async"
@@ -223,7 +228,7 @@ export function SoundcloudCard({ url, embedUrl = "", height }: { url: string; em
         title="SoundCloud"
         loading="lazy"
         allow="autoplay"
-        style={{ height: `${frameHeight}px` }}
+        ref={el => setCssVars(el, { "--frame-h": `${frameHeight}px` })}
       />
     </div>
   );

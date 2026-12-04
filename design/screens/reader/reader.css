@@ -467,6 +467,9 @@ img.reader-image.is-saved {
   animation: reader-image-pending 1.4s ease-in-out infinite;
 }
 
+/* The height the picture had when it was last loaded. */
+img.is-pending.is-reserved { min-height: var(--reserved-h); }
+
 .reader-image.is-loaded,
 .reader-gallery-img.is-loaded,
 .tweet-img.is-loaded,
@@ -1251,7 +1254,7 @@ img.reader-image.is-saved {
 
 .soundcloud-card iframe {
   width: 100%;
-  height: 166px;
+  height: var(--frame-h, 166px);
   display: block;
   border: 0;
 }

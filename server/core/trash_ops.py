@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from core import entity_data
+from core.fs_remove import remove_file, remove_tree
 from core.library_constants import _EXCLUDED_PATH, _load_excluded_raw, load_excluded_ids  # noqa: F401 -- re-exported, callers unaffected
 from core.settings import LIBRARY_DIR, RAW_DIR, TRASH_DIR
 
@@ -367,11 +368,11 @@ def restore_thread_group(book_id: str) -> TrashResult:
 
 
 def _remove_tree(path: Path) -> None:
-    shutil.rmtree(str(path))
+    remove_tree(path)
 
 
 def _remove_file(path: Path) -> None:
-    path.unlink()
+    remove_file(path)
 
 
 def permanently_delete_book(book_id: str) -> TrashResult:

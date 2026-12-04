@@ -1,4 +1,4 @@
-const CACHE_NAME = "bookchive-v55e17ad6";
+const CACHE_NAME = "bookchive-v94b712d5";
 
 // App data the device has already fetched, for reading without a connection. Kept when a new build replaces the app's
 // own cache (2026-11-30: every deploy emptied the offline copy).
@@ -6,7 +6,7 @@ const DATA_CACHE = "bookchive-data-v1";
 
 // The built script and every screen's chunk, written by scripts/bump-sw.mjs: without them an offline start was a blank
 // page after one visit or a deploy, and a screen never opened online failed to load.
-const APP_ASSETS = ["/assets/AuthorAvatar-C_QE_0Hs.js","/assets/BookEditPage-8Z6_bP4l.js","/assets/CommentList-070PHgzd.js","/assets/ContinueRows-C-XDXkVk.js","/assets/GroupSeriesModal-Ck9xqQ_I.js","/assets/LibraryCommon-C_DYan2_.js","/assets/Modal-CC-0Fq8Z.js","/assets/SettingRow-BwULs1Ez.js","/assets/admin-5pZKohQk.js","/assets/app.js","/assets/highlightQuoteMatch-qyv4m1qK.js","/assets/library-Dqz6zTxH.js","/assets/notes-BJfm8aeP.js","/assets/panels-BRFTR3vJ.js","/assets/reader-D_oSoSCm.js","/assets/reader-media-CGQxFQlP.js","/assets/src-ByT4jk9q.js","/assets/useLongPress-Buf8rPZr.js"];
+const APP_ASSETS = ["/assets/AuthorAvatar-C_QE_0Hs.js","/assets/BookEditPage-DBbLV0Oc.js","/assets/CommentList-070PHgzd.js","/assets/ContinueRows-VggraCMq.js","/assets/GroupSeriesModal-Ck9xqQ_I.js","/assets/LibraryCommon-C_DYan2_.js","/assets/Modal-CC-0Fq8Z.js","/assets/SettingRow-BwULs1Ez.js","/assets/admin-BILMeKsQ.js","/assets/app.js","/assets/highlightQuoteMatch-qyv4m1qK.js","/assets/library-DERdMj00.js","/assets/notes-Bn-DTK-8.js","/assets/panels-BRFTR3vJ.js","/assets/reader-BH2HNdvb.js","/assets/reader-media-A8uhANlv.js","/assets/src-ByT4jk9q.js","/assets/useLongPress-Buf8rPZr.js"];
 
 // App shell files cached on install, with APP_ASSETS.
 const APP_SHELL = [

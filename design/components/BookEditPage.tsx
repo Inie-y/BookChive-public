@@ -7,6 +7,7 @@ import { CommentList } from "./CommentList"
 import type { BookComment } from "../types"
 import { ChapterEditorPanel, type ChapterEditorPanelHandle } from "./ChapterEditorPanel"
 import { useIsDesktop } from "../hooks/useIsDesktop"
+import { setCssVars } from "../dom-vars"
 import { IconPanelLeft } from "../icons"
 
 // Unified book-edit page -- Slice 1 of the Admin/user mode retirement TODO
@@ -207,8 +208,8 @@ function TitleField({ value, onChange }: { value: string; onChange: (v: string) 
   React.useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    el.style.height = "auto"
-    el.style.height = `${el.scrollHeight}px`
+    setCssVars(el, { "--title-h": null })
+    setCssVars(el, { "--title-h": `${el.scrollHeight}px` })
   }, [value])
   return (
     <textarea

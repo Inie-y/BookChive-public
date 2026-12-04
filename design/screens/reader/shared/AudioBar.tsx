@@ -1,6 +1,7 @@
 import { IconBack, IconChevron, IconPause, IconPlay, IconSpeaker, IconStop } from "../../../icons"
 import React from "react"
 import { VoiceField } from "./VoiceField"
+import { setCssVars } from "../../../dom-vars"
 
 const SPEED = { min: 0.5, max: 2, step: 0.1 }
 const COMMIT_DELAY_MS = 300      // a drag along the bar restarts the voice once, where it ends
@@ -14,7 +15,8 @@ interface AudioBarProps {
 }
 
 // how far a thin slider is filled (css/4-overlays.css)
-const fill = (part: number, whole: number) => ({ "--fill": `${whole > 0 ? Math.min(100, (part / whole) * 100) : 0}%` }) as React.CSSProperties
+const fill = (part: number, whole: number) => (el: HTMLInputElement | null) =>
+  setCssVars(el, { "--fill": `${whole > 0 ? Math.min(100, (part / whole) * 100) : 0}%` })
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`
 
 // Where the reading is in this chapter; drag to move. The times are estimates from the text's length and the speed.
@@ -32,7 +34,7 @@ function ProgressSlider({ at, length, secondsAt, onSeek }: { at: number; length:
     <div className="audio-bar__progress">
       <span className="audio-bar__time tnum">{clock(secondsAt(shown))}</span>
       <input type="range" className="thin-slider" aria-label="Playback position" min={0} max={Math.max(1, length)} step={1}
-        value={shown} style={fill(shown, length)} onChange={e => move(Number(e.target.value))} />
+        value={shown} ref={fill(shown, length)} onChange={e => move(Number(e.target.value))} />
       <span className="audio-bar__time tnum">{clock(secondsAt(length))}</span>
     </div>
   )
@@ -52,7 +54,7 @@ function SpeedSlider({ rate, onChange }: { rate: number; onChange: (rate: number
     <label className="audio-bar__speed">
       <span className="audio-bar__label">Speed</span>
       <input type="range" className="thin-slider" aria-label="Speed" {...SPEED} value={draft}
-        style={fill(draft - SPEED.min, SPEED.max - SPEED.min)} onChange={e => move(Number(e.target.value))} />
+        ref={fill(draft - SPEED.min, SPEED.max - SPEED.min)} onChange={e => move(Number(e.target.value))} />
       <span className="audio-bar__speed-value tnum">{`${draft.toFixed(1)}×`}</span>
     </label>
   )

@@ -3,7 +3,6 @@
 Routing only — file-level chapter manipulation lives in core/chapter_delete.py.
 """
 import time
-import shutil
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -12,6 +11,7 @@ from flask import Blueprint, jsonify
 from api.shared import RAW_DIR, LIBRARY_DIR, TRASH_DIR
 from api.auth import _require_admin_for_remote_mutation
 from core import book_text, entity_data
+from core.fs_remove import remove_file, remove_tree
 from core.chapter_delete import (
     splice_chapter, patch_metadata_chapter_count,
     remove_chapter_from_raw, purge_book_from_indexes,
@@ -104,12 +104,12 @@ def _trash_ops_module():
 
 def _remove_tree(path: Path) -> None:
     """Remove a directory tree and surface filesystem failures to the caller."""
-    shutil.rmtree(str(path))
+    remove_tree(path)
 
 
 def _remove_file(path: Path) -> None:
     """Remove a file and surface filesystem failures to the caller."""
-    path.unlink()
+    remove_file(path)
 
 
 

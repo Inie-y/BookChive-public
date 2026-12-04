@@ -97,6 +97,7 @@
 .title-input {
   display: block; width: 100%; border: none; outline: none; background: none; resize: none; overflow: hidden;
   line-height: 1.2;
+  height: var(--title-h, auto);   /* grows with the text (BookEditPage TitleField) */
   padding: 8px 0;           /* phone: the one-line title is a 44px target (reset from 768px) */
   font-family: inherit; font-size: var(--font-xl); font-weight: 700; letter-spacing: -0.4px;
   color: var(--ink);

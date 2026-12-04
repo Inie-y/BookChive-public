@@ -11,18 +11,20 @@ const DB_NAME = "bookchive-cache"
 const STORE = "kv"
 const CHUNK_ROWS = 1000
 
-// A new build can change what a row holds (normalizeBook), so the cache belongs to the build that wrote it.
-declare const __BUILD_ID__: string
-const BUILD = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev"
+// A kept row is what normalizeBook made of it, so the cache belongs to that code (vite.config.ts hashes it), not to the
+// build: a deploy that leaves the rows as they are keeps the list on every device.
+declare const __ROW_SHAPE__: string
+const SHAPE = typeof __ROW_SHAPE__ !== "undefined" ? __ROW_SHAPE__ : "dev"
 
 interface CacheMeta {
-  build: string
+  shape: string
   version: string
   total: number
   chunks: number
   savedAt: number
   complete?: boolean      // false: the list walk was cut short; `nextOffset` is where to go on (absent in older caches = complete)
   nextOffset?: number
+  after?: string          // the server's cursor for that page, when it gave one
 }
 
 export interface CachedLibrary {
@@ -32,6 +34,7 @@ export interface CachedLibrary {
   complete: boolean
   chunks: number
   nextOffset: number
+  after?: string
 }
 
 function open(): Promise<IDBDatabase | null> {
@@ -76,20 +79,20 @@ function put(db: IDBDatabase, key: string, value: unknown): Promise<boolean> {
 
 const tick = () => new Promise<void>(r => setTimeout(r, 0))
 
-/** The cached list, or null when there is none, it was written by another build, or a piece of it is missing. */
+/** The cached list, or null when there is none, its rows were shaped by other code, or a piece of it is missing. */
 export async function loadLibraryCache(): Promise<CachedLibrary | null> {
   const db = await open()
   if (!db) return null
   try {
     const meta = await get<CacheMeta>(db, "library:meta")
-    if (!meta || meta.build !== BUILD || !meta.version || !(meta.chunks > 0)) return null
+    if (!meta || meta.shape !== SHAPE || !meta.version || !(meta.chunks > 0)) return null
     const books: Book[] = []
     for (let i = 0; i < meta.chunks; i++) {
       const chunk = await get<Book[]>(db, `library:chunk:${i}`)
       if (!Array.isArray(chunk)) return null
       books.push(...chunk)
     }
-    return { version: meta.version, total: meta.total, books, complete: meta.complete !== false, chunks: meta.chunks, nextOffset: meta.nextOffset ?? books.length }
+    return { version: meta.version, total: meta.total, books, complete: meta.complete !== false, chunks: meta.chunks, nextOffset: meta.nextOffset ?? books.length, after: meta.after }
   } finally {
     db.close()
   }
@@ -102,7 +105,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 export interface LibraryCacheWriter {
   /** Add one page of rows (one chunk). The meta record follows the chunk, so a cut-off write leaves a usable shorter cache. */
-  append(rows: Book[], state: { total: number; nextOffset: number; complete: boolean }): Promise<boolean>
+  append(rows: Book[], state: { total: number; nextOffset: number; after?: string; complete: boolean }): Promise<boolean>
 }
 
 /** Start writing the list for `version`. `startChunk` > 0 continues a cache of the same version that was cut short. */
@@ -117,10 +120,10 @@ export function beginLibraryCache(version: string, startChunk = 0): LibraryCache
         if (!db) return false
         try {
           // A fresh cache first says "nothing usable" (0 chunks), so the old list's meta never points at new chunks.
-          if (next === 0 && !(await put(db, "library:meta", { build: BUILD, version, total: 0, chunks: 0, savedAt: Date.now() } satisfies CacheMeta))) return false
+          if (next === 0 && !(await put(db, "library:meta", { shape: SHAPE, version, total: 0, chunks: 0, savedAt: Date.now() } satisfies CacheMeta))) return false
           if (!(await put(db, `library:chunk:${next}`, rows))) return false
           next += 1
-          const meta: CacheMeta = { build: BUILD, version, total: state.total, chunks: next, savedAt: Date.now(), complete: state.complete, nextOffset: state.nextOffset }
+          const meta: CacheMeta = { shape: SHAPE, version, total: state.total, chunks: next, savedAt: Date.now(), complete: state.complete, nextOffset: state.nextOffset, after: state.after }
           return await put(db, "library:meta", meta)
         } finally {
           db.close()
@@ -138,8 +141,8 @@ export async function saveLibraryCache(version: string, total: number, books: Bo
   const writer = beginLibraryCache(version)
   const pages = Math.max(1, Math.ceil(books.length / CHUNK_ROWS))
   for (let i = 0; i < pages; i++) {
-    const last = i === pages - 1
-    if (!(await writer.append(books.slice(i * CHUNK_ROWS, (i + 1) * CHUNK_ROWS), { total, nextOffset: books.length, complete: last }))) return false
+    const end = Math.min((i + 1) * CHUNK_ROWS, books.length)     // cut off here, the next walk goes on from here
+    if (!(await writer.append(books.slice(i * CHUNK_ROWS, end), { total, nextOffset: end, complete: i === pages - 1 }))) return false
     await tick()                                     // one chunk at a time, the page stays responsive
   }
   return true

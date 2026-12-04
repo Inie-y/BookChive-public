@@ -4,39 +4,9 @@ import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
 import { beforeEach, describe, expect, it } from "vitest"
 import worker from "../../server/cloudflare/src/worker.js"
+import { d1, prepared } from "./fakeD1"
 
 const SCHEMA = readFileSync("server/cloudflare/schema.sql", "utf8")
-
-const prepared: string[] = []
-
-/** Just enough of the D1 binding over a real SQLite: prepare / bind / first / all / run, and a transactional batch. */
-function d1(db: DatabaseSync) {
-  const prepare = (sql: string, args: any[] = []): any => {
-    prepared.push(sql)
-    const all = () => ({ results: db.prepare(sql).all(...args) as any[] })
-    return {
-      bind: (...next: any[]) => prepare(sql, next),
-      all: async () => all(),
-      first: async () => all().results[0] ?? null,
-      run: async () => all(),
-      now: all,
-    }
-  }
-  return {
-    prepare: (sql: string) => prepare(sql),
-    batch: async (statements: any[]) => {
-      db.exec("BEGIN")
-      try {
-        const out = statements.map(s => s.now())
-        db.exec("COMMIT")
-        return out
-      } catch (e: any) {
-        db.exec("ROLLBACK")
-        throw new Error(`D1_ERROR: ${e.message}: SQLITE_ERROR`)
-      }
-    },
-  }
-}
 
 /** A database from before the counter: the books table and its index only. */
 function oldDatabase() {

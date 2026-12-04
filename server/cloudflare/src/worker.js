@@ -646,7 +646,28 @@ export async function listOps(env, status = '', limit = 50) {
 // rows", and each row is ALREADY stored as JSON text, so read only the page and
 // splice the stored strings into the response without parsing them. A filtered
 // request still needs the rows' contents, so it keeps the full scan.
-export async function listBooksResponse(env, { q = '', tag = '', fandom = '', mode = 'all', offset = 0, limit = 200 }) {
+//
+// A later page is asked for by `after`, the previous page's `next` ("updated_at:id" of its last row): the index is
+// entered at that row, so the page reads only its own rows. OFFSET reads every row it skips (~56k per walk of 10k books).
+const PAGE_COLUMNS = 'SELECT id, updated_at, data FROM books';
+
+function parseCursor(after) {
+  const m = /^(\d+):([\s\S]+)$/.exec(after || '');
+  return m ? { at: Number(m[1]), id: m[2] } : null;
+}
+
+// Two queries: one joined by OR would also step over every earlier row sharing the cursor's second.
+async function rowsAfter(env, { at, id }, count) {
+  const same = await env.DB.prepare(`${PAGE_COLUMNS} WHERE updated_at = ? AND id > ? ORDER BY id LIMIT ?`)
+    .bind(at, id, count).all();
+  const rows = same.results || [];
+  if (rows.length >= count) return rows;
+  const older = await env.DB.prepare(`${PAGE_COLUMNS} WHERE updated_at < ? ORDER BY updated_at DESC, id LIMIT ?`)
+    .bind(at, count - rows.length).all();
+  return rows.concat(older.results || []);
+}
+
+export async function listBooksResponse(env, { q = '', tag = '', fandom = '', mode = 'all', offset = 0, limit = 200, after = '' }) {
   const filtered = Boolean(q) || (Boolean(tag) && tag.toLowerCase() !== 'all') || Boolean(fandom);
   if (filtered) {
     const books = await getBooks(env, q, tag, fandom, mode);
@@ -654,24 +675,28 @@ export async function listBooksResponse(env, { q = '', tag = '', fandom = '', mo
     return json({ items: page, total: books.length, hasMore: (offset + limit) < books.length, offset, limit });
   }
   // limit + 1 rows give hasMore; the total comes with the first page only, null on later pages.
-  const page = env.DB.prepare('SELECT data FROM books ORDER BY updated_at DESC, id LIMIT ? OFFSET ?').bind(limit + 1, offset);
+  const page = () => env.DB.prepare(`${PAGE_COLUMNS} ORDER BY updated_at DESC, id LIMIT ? OFFSET ?`).bind(limit + 1, offset);
+  const cursor = parseCursor(after);
   let total = null;
-  let rows;
-  if (offset === 0) {
-    const read = await readWithBookStats(env, [page]);
+  let fetched;
+  if (cursor) {
+    fetched = await rowsAfter(env, cursor, limit + 1);
+  } else if (offset === 0) {
+    const read = await readWithBookStats(env, [page()]);
     total = read.count;
-    rows = read.results[0];
+    fetched = read.results[0].results || [];
   } else {
-    rows = await page.all();
+    fetched = (await page().all()).results || [];
   }
-  const fetched = rows.results || [];
   const hasMore = fetched.length > limit;
-  const items = fetched
-    .slice(0, limit)
+  const taken = fetched.slice(0, limit);
+  const last = taken[taken.length - 1];
+  const next = hasMore && last ? `${last.updated_at}:${last.id}` : null;
+  const items = taken
     .map(r => r.data)
     .filter(d => typeof d === 'string' && d.startsWith('{') && d.endsWith('}'));
   return new Response(
-    `{"items":[${items.join(',')}],"total":${total},"hasMore":${hasMore},"offset":${offset},"limit":${limit}}`,
+    `{"items":[${items.join(',')}],"total":${total},"hasMore":${hasMore},"offset":${offset},"limit":${limit},"next":${JSON.stringify(next)}}`,
     { status: 200, headers: { ...JSON_HEADERS, ...CORS_HEADERS } },
   );
 }
@@ -944,7 +969,8 @@ export default {
       const offset = Number(url.searchParams.get('offset') || 0);
       const limit = Number(url.searchParams.get('limit') || 200);
       const mode = url.searchParams.get('mode') || 'all';
-      return listBooksResponse(env, { q, tag, fandom, mode, offset, limit });
+      const after = url.searchParams.get('after') || '';
+      return listBooksResponse(env, { q, tag, fandom, mode, offset, limit, after });
     }
 
     // ── /api/sync-status — the PC's last sync, kept here so Settings can show it while the PC is off ──

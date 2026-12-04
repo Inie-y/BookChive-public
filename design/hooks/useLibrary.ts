@@ -51,9 +51,9 @@ const LIBRARY_PAGE_ROWS = 1000;
 
 const NO_IDS: Set<string> = new Set();
 
-// Where the walk stands after `page` (the server's own offset + limit) for the on-device copy.
+// Where the walk stands after `page` (the server's own offset + limit, and its cursor) for the on-device copy.
 function pageState(page: any, rows: number, total: number) {
-  return { total, nextOffset: Number(page.offset ?? 0) + Number(page.limit ?? rows), complete: !page.hasMore };
+  return { total, nextOffset: Number(page.offset ?? 0) + Number(page.limit ?? rows), after: page.next || undefined, complete: !page.hasMore };
 }
 
 function appendUnique(prev: Book[], more: Book[]): Book[] {
@@ -144,7 +144,7 @@ export function useLibrary({
           void saveLibraryCache(delta.version, total, normalized);
         } else if (cached && !cached.complete && sameVersion && version) {
           // The last walk of this very list was cut short: go on from its next offset instead of from the top.
-          libraryPayload = await apiFetchLibrary(cached.nextOffset, LIBRARY_PAGE_ROWS);
+          libraryPayload = await apiFetchLibrary(cached.nextOffset, LIBRARY_PAGE_ROWS, cached.after);
           const more = (libraryPayload.items || []).map((f: any) => normalizeBook(f));
           normalized = appendUnique(cached.books, more);
           total = Math.max(Number(libraryPayload.total ?? 0), cached.total, normalized.length);
@@ -232,7 +232,7 @@ export function useLibrary({
     let total = Number(page.total ?? 0);
     try {
       while (page.hasMore) {
-        page = await apiFetchLibrary(offset, LIBRARY_PAGE_ROWS);
+        page = await apiFetchLibrary(offset, LIBRARY_PAGE_ROWS, page.next);
         if (pageWalkId.current !== walkId) return;
         const items = (page.items || []).map((f: any) => normalizeBook(f));
         if (!items.length) return;
@@ -244,7 +244,7 @@ export function useLibrary({
         // Each page is kept on the device as it arrives (the last one marks the list complete), so a visit cut short still
         // leaves most of the list and the next one goes on from there. A list that changed while it was walked carries the
         // older version, so the next launch finds a different one and loads again: never a stale hit.
-        void writer?.append(items, { total: Math.max(total, loaded.length), nextOffset: offset, complete: !page.hasMore });
+        void writer?.append(items, { total: Math.max(total, loaded.length), nextOffset: offset, after: page.next || undefined, complete: !page.hasMore });
       }
     } catch {
       // silent — the rows already loaded stay; the next refresh walks again

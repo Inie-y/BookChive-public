@@ -3183,6 +3183,9 @@ img.reader-image.is-saved {
   animation: reader-image-pending 1.4s ease-in-out infinite;
 }
 
+/* The height the picture had when it was last loaded. */
+img.is-pending.is-reserved { min-height: var(--reserved-h); }
+
 .reader-image.is-loaded,
 .reader-gallery-img.is-loaded,
 .tweet-img.is-loaded,
@@ -3986,7 +3989,7 @@ img.reader-image.is-saved {
 
 .soundcloud-card iframe {
   width: 100%;
-  height: 166px;
+  height: var(--frame-h, 166px);
   display: block;
   border: 0;
 }
@@ -6626,6 +6629,7 @@ img.reader-image.is-saved {
 .title-input {
   display: block; width: 100%; border: none; outline: none; background: none; resize: none; overflow: hidden;
   line-height: 1.2;
+  height: var(--title-h, auto);   /* grows with the text (BookEditPage TitleField) */
   padding: 8px 0;           /* phone: the one-line title is a 44px target (reset from 768px) */
   font-family: inherit; font-size: var(--font-xl); font-weight: 700; letter-spacing: -0.4px;
   color: var(--ink);
