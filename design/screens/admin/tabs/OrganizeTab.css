@@ -1,0 +1,264 @@
+
+
+/* ── Books layout ──────────────────────────────────────────────────────────── */
+
+.adm-books-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+
+
+/* List column -- only rendered while no book is open (user request 2026-10-31: with a book open the sidebar is that
+   book's series, see OrganizeTab.tsx's own comment; this reverses the 2026-09-03 always-visible master-detail
+   list). On desktop it sits beside the "Select a document" placeholder (flex:1 sibling), so a plain max-width
+   column is enough; on a phone it is the whole screen. */
+.adm-list-col {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 340px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+
+
+.adm-search-wrap {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-2);
+  flex-shrink: 0;
+}
+
+
+
+.adm-search {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--font-compact);
+  background: var(--surface);
+}
+
+
+
+.adm-book-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+
+
+
+
+
+.adm-book-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid var(--line-2);
+  background: none;
+  font-family: inherit;
+}
+
+/* Fixes a real, previously-invisible bug (found 2026-09-03 while adding
+   the UI-review hover polish): the shared 1-primitives.css rule
+   `.adm-book-row:hover { background: var(--bg-2) }` has zero visible
+   effect here, in EITHER theme, because .adm-list-col's own background
+   is ALSO var(--bg-2) (light) / var(--bg-2) again under the dark-mode
+   override a few lines down -- hovering a row changed nothing a user
+   could see. Only .is-active (background: var(--surface), admin.css) was
+   ever visibly different. Scoped override, not an edit to the shared
+   primitive rule (other .book-row/.sheet-row/.toc-item contexts sit on a
+   --bg-card/--bg surface where --bg-2 already contrasts fine). */
+.adm-list-col .adm-book-row:hover {
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adm-book-row { transition: background var(--dur) var(--ease); }
+}
+
+
+
+/* size/colour from `p p--compact` on the element */
+.adm-book-row-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+
+/* .adm-book-row-meta -- fully covered by `p p--faint p--sm` on the element
+   (--font-xs + --ink-faint); rule removed. Dark-mode override below stays:
+   it lifts the colour to --ink-soft and beats .p--faint on specificity. */
+
+
+
+.adm-ch-count { color: var(--ink-faint); }
+
+
+
+/* Panel column */
+.adm-panel-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+
+
+/* Empty-state widget (UI review 2026-09-03: was one line of floating
+   plain text, felt unfinished against the ~70% of viewport it sits in).
+   No "+ new document" action here -- deliberately: this app's actual
+   content model is crawl/import-first (see StagedImportPanel on the
+   Crawl tab), not author-a-blank-document-from-scratch, so a button
+   promising that would be decorative, not functional. The caption points
+   at the real, working way to add a new work instead of a dead button. */
+.adm-panel-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  text-align: center;
+  background: var(--bg-card);
+}
+
+
+.adm-panel-placeholder__title {
+  margin: 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* size/colour/margin from `p p--faint` on the element */
+.adm-panel-placeholder__caption {
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* ── Mobile overrides ─────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+
+  .adm-panel-placeholder { display: none; }
+
+  .adm-books-layout.has-panel .adm-panel-col { width: 100%; }
+
+  /* the list is the whole screen on a phone, not a 340px column with a blank strip beside it */
+  .adm-list-col { max-width: none; border-right: 0; }
+}
+
+
+
+[data-theme="dark"] .adm-list-col { background: var(--bg-2); border-right-color: var(--line); }
+
+
+[data-theme="dark"] .adm-panel-col { background: var(--bg); }
+
+
+[data-theme="dark"] .adm-panel-placeholder { background: var(--bg); color: var(--ink-faint); }
+
+
+[data-theme="dark"] .adm-search-wrap { border-bottom-color: var(--line); }
+
+
+
+[data-theme="dark"] .adm-book-row { border-bottom-color: var(--line-2); }
+
+
+/* Same fix as .adm-list-col .adm-book-row:hover above -- this dark-mode
+   override used to also point at --bg-2, which [data-theme="dark"]
+   .adm-list-col (below) also uses, so it was equally invisible. Matching
+   specificity to the light-mode fix's selector so this rule (later in
+   the cascade) doesn't silently win back over it in dark mode. */
+[data-theme="dark"] .adm-list-col .adm-book-row:hover { background: var(--surface); }
+
+
+/* [data-theme="dark"] .adm-book-row-title -- removed: `p` already gives
+   --ink, which auto-inverts, so this override set the identical value. */
+
+
+[data-theme="dark"] .adm-book-row-meta { color: var(--ink-soft); }
+
+
+[data-theme="dark"] .adm-ch-count { color: var(--ink-faint); }
+
+
+
+/* ── Organize tab internals ─────────────────────────────────────────────── */
+
+/* Verify/Repair/Danger accordions (and their .adm-danger-zone* styles) were
+   deleted from this tab -- moved to the Ops tab, where equivalent buttons
+   already lived (user request, 2026-08-27). See devlogs/TODO.md if these
+   selectors are needed again; .adm-op-grid/.adm-op-card/.adm-card stay in
+   admin.css since OpsTab, CrawlTab, MergePanel, and SeriesTab all still use
+   them. */
+
+/* size/colour from `p p--faint p--sm` on the element */
+.adm-list-section-label {
+  padding: 10px 14px 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+
+
+
+.adm-body > .adm-books-layout {
+  max-width: var(--adm-content-max);
+  margin-inline: auto;
+  width: 100%;
+}
+
+
+
+.adm-body > .adm-books-layout.has-panel {
+  max-width: none;
+}
+
+
+
+.adm-list-col,
+.adm-panel-col,
+.adm-panel-placeholder { background: var(--bg); }
+
+/* ── Minimal pass (2026-10-14): same flat language as the Merge tab ─────────
+   White search field with a hairline border, sentence-case section label, quiet rows, the active row a
+   grey chip with a bolder title. Appended last so it wins over the older rules above. */
+.adm-list-col .adm-search-wrap { padding: 12px 14px 8px; border-bottom: none; }
+.adm-list-col .adm-search {
+  height: 38px; padding: 0 12px;
+  font-size: var(--font-sm);
+  background: var(--bg-2); border: 1px solid var(--line-2);   /* the Merge list's search field (.series-search-wrap) */
+  transition: border-color .15s ease;
+}
+.adm-list-col .adm-search:focus { border-color: var(--ink-faint); outline: none; }
+.adm-list-col .adm-list-section-label {
+  padding: 8px 16px 4px;
+  font-weight: 500; text-transform: none; letter-spacing: 0;
+}
+.adm-list-col .adm-book-row { padding: 10px 16px; gap: 3px; border-bottom-color: var(--line-2); }
+.adm-list-col .adm-book-row.is-active { background: var(--surface); }
+/* Row title = the Merge list's series-card title (14px / 600); the active row is told apart by its background only. */
+.adm-list-col .adm-book-row-title { font-size: var(--font-sm); font-weight: 600; }
+/* Same frame with and without a book open: the list no longer jumps from a centred column to the left edge. */
+.adm-body > .adm-books-layout { max-width: none; }

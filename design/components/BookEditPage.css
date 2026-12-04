@@ -1,0 +1,158 @@
+/* ── BookEditPage — unified book-edit surface ─────────────────────────────
+   Matches the confirmed Claude Design mockup (Main.dc.html):
+   https://claude.ai/code/artifact/0fd46678-ee79-4760-aba7-56489e6d6124
+   Not yet wired into any screen -- see devlogs/TODO.md, "Retire the
+   Admin/user mode distinction..." sub-item 2. */
+
+.bep-status {
+  padding: 24px;
+  color: var(--ink-faint);
+  font-size: var(--font-compact);
+}
+.bep-status--err { color: var(--danger); }
+
+.page-frame { position: relative; display: flex; flex: 1; height: 100%; min-height: 0; background: var(--bg); }
+
+/* ── Sidebar ── */
+/* Mobile first: the rail is a drawer over the editor, closed until asked for (a 240px column left the editor ~150px
+   on a 390px screen). From 768px it is a normal column beside the editor again, see the media query below. */
+.toc-rail {
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 6;
+  width: min(88vw, 340px);
+  background: var(--bg-2);
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 28px rgba(0, 0, 0, .18);
+  transition: transform .18s var(--ease-snap, ease), visibility .18s;
+}
+.toc-rail.is-collapsed { transform: translateX(-100%); visibility: hidden; box-shadow: none; }
+.toc-scrim {
+  position: absolute; inset: 0; z-index: 5;
+  border: 0; padding: 0; background: rgba(0, 0, 0, .35);
+}
+
+/* flex-end (not space-between): the leading "go to library" button only
+   renders when onHome is wired (see ChapterSidebar) -- flex-end keeps the
+   collapse toggle pinned to the same corner either way instead of jumping
+   left when the other button is absent. */
+.toc-rail__top { padding: 12px 8px 8px 14px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+.toc-rail__divider { height: 1px; background: var(--line-2); margin: 4px 14px 6px; }
+
+.toc-rail__book {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 8px; margin: 0 8px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm); font-weight: 600; color: var(--ink);
+  line-height: 1.35;
+}
+.toc-rail__book > span { overflow-wrap: anywhere; }
+.toc-rail__label { margin: 8px 8px 0; padding: 0 8px; font-size: var(--font-xs); font-weight: 600; color: var(--ink-faint); }
+
+.toc-list { padding: 2px 10px 8px 20px; overflow-y: auto; flex: 1; }
+.bep-toc-item { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: var(--r-md); font-size: var(--font-sm); color: var(--ink-soft); cursor: pointer; }
+.bep-toc-item:hover { background: var(--surface); }
+.bep-toc-item.is-cur { background: var(--surface); color: var(--ink); font-weight: 600; }
+.bep-toc-item .n { width: 20px; flex-shrink: 0; font-size: var(--font-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* ── Editor column ── */
+.editor-col { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+/* min-height (not a fixed height): the plain single-line breadcrumb case
+   (no headerLeft passed) still sizes to exactly --bar-h, but BookPanel.tsx's
+   multi-line title+author+badge block (merged in here instead of its own
+   separate header bar, user request, 2026-08-27) needs room to grow.
+   Mobile first: the bar wraps to two rows -- row 1 the title block + Save, row 2 the sidebar toggle, the save state and
+   the host's extra actions -- using `order` and a full-width ::after as the row break. From 768px it is one row in DOM order. */
+.editor-topbar { position: relative; min-height: var(--bar-h); flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.editor-topbar::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+.editor-topbar__left { order: 1; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.bep-save { order: 2; }
+.bep-rail-toggle { order: 4; }
+/* "Hide" (in the sidebar) and "Series" / "Chapters" (in the top bar, once hidden) are a pair: same panel icon + label, so the
+   way back reads as a button. Hover / press is the shared rounded-rectangle fill (.adm-btn). */
+.bep-rail-btn { display: inline-flex; align-items: center; gap: 6px; }
+.editor-topbar .save-state { order: 5; }
+.editor-topbar__spacer { order: 6; flex: 1; }
+.editor-topbar__actions { order: 7; display: flex; align-items: center; gap: 6px; }
+.breadcrumb { font-size: var(--font-xs); color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.breadcrumb--link { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 4px 6px; margin: 0 -6px; border-radius: var(--r-base); }
+.breadcrumb--link:hover { background: var(--bg-2); color: var(--ink-soft); }
+
+.save-state {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 8px; border-radius: var(--r-pill);
+  font-size: var(--font-xs); color: var(--ink-faint);
+}
+.save-state__dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--ink-faint); }
+.save-state--saving .save-state__dot { animation: bep-save-pulse 1.1s ease-in-out infinite; }
+.save-state--unsaved { color: var(--warn); font-weight: 500; }
+.save-state__note { font-weight: 400; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-state--unsaved .save-state__dot { background: var(--warn); }
+@keyframes bep-save-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+.editor-scroll { flex: 1; overflow-y: auto; display: flex; justify-content: center; }
+.editor-col-inner { width: 100%; max-width: 720px; padding: 20px 16px 64px; }
+
+.title-input {
+  display: block; width: 100%; border: none; outline: none; background: none; resize: none; overflow: hidden;
+  line-height: 1.2;
+  padding: 8px 0;           /* phone: the one-line title is a 44px target (reset from 768px) */
+  font-family: inherit; font-size: var(--font-xl); font-weight: 700; letter-spacing: -0.4px;
+  color: var(--ink);
+}
+.title-input::placeholder { color: var(--ink-faint); }
+
+/* Right-side toggle in .editor-topbar (see icon-btn's own base rules in
+   1-primitives.css) -- scoped here rather than adding a new .is-active
+   variant to the shared .icon-btn primitive app-wide for one button. */
+.editor-topbar .icon-btn.is-active { background: var(--surface); color: var(--ink); }
+
+/* ── Metadata line ── (BookMetaLine: author · subtitle · tags, plus whatever else is filled in)
+   Reads as faint text; each value is editable in place and tints only on hover / focus. */
+.meta-line-wrap { margin: 6px 0 8px; }
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: var(--font-xs); color: var(--ink-faint); }
+.meta-part { display: inline-flex; align-items: center; }
+.meta-inline {
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  outline: none;
+  field-sizing: content;      /* grows with the text (the `size` attribute is the fallback) */
+  min-width: 2ch;
+  min-height: 36px;         /* phone: a quiet inline field, 36px instead of 44 so the line does not swallow the screen (reset from 768px) */
+  transition: background-color .15s ease, color .15s ease;
+}
+.meta-inline::placeholder { color: var(--ink-faint); opacity: .7; }
+.meta-inline:hover { background: var(--bg-2); }
+.meta-inline:focus { background: var(--surface); color: var(--ink); }
+.meta-adult {
+  padding: 3px 8px; border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--ink-faint); font: inherit; cursor: pointer;
+}
+.meta-adult.is-on { background: var(--surface); color: var(--ink-soft); font-weight: 600; }
+.edit-comments { margin-top: 8px; }
+.meta-unit { margin-left: -2px; padding-right: 2px; color: var(--ink-faint); }
+
+/* ── Desktop (768px and up): the sidebar is a column beside the editor, the top bar one row ─────────────────── */
+@media (min-width: 768px) {
+  .toc-rail {
+    position: static; width: 240px; flex-shrink: 0; box-shadow: none; transform: none;
+    transition: width .15s var(--ease-snap, ease), border-color .15s var(--ease-snap, ease);
+  }
+  .toc-rail.is-collapsed { width: 0; transform: none; border-right-color: transparent; }
+  .bep-toc-item { min-height: 0; }
+
+  .editor-topbar { flex-wrap: nowrap; padding: 8px 20px; }
+  .editor-topbar::after { display: none; }
+  .editor-topbar__left, .bep-save, .bep-rail-toggle, .editor-topbar .save-state, .editor-topbar__spacer, .editor-topbar__actions { order: 0; }
+  .editor-topbar__left { flex: 0 1 auto; }
+
+  .editor-col-inner { padding: 40px 40px 80px; }
+  .title-input { padding: 0; font-size: var(--font-3xl); letter-spacing: -0.6px; }
+  .meta-inline { min-height: 0; }
+}

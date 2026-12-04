@@ -1,0 +1,37 @@
+/* ============================================================
+   Images of adult works: cover (default) / hide / show
+   Mode: <html data-adult-images="..."> (design/adultImages.ts, Settings > Reading > Adult images).
+   An image counts as adult when a container above it carries data-adult="1":
+   BookCover, the feed image strip, the reader screen, a note.
+
+   "cover" is NOT a blur: a blurred erotic picture still shows its shape and skin tones and reads as MORE suggestive
+   (user, 2026-10-15). contrast(0) flattens every pixel to one grey, so nothing of the picture survives, and brightness
+   lifts it to a light neutral tile; the image keeps its box, so layouts do not jump.
+   ============================================================ */
+
+/* ── cover: a flat tile from the first paint; a tap uncovers one image (reader / notes) ── */
+[data-adult-images="cover"] [data-adult="1"] img {
+  filter: contrast(0) brightness(1.65);
+  cursor: pointer;
+}
+[data-adult-images="cover"] [data-adult="1"] img[data-revealed="1"] { filter: none; cursor: auto; }
+/* a saved GIF without a still picture is drawn as a clip on the Notes screen */
+[data-adult-images="cover"] .note-item[data-adult="1"] video[data-revealable]:not([data-revealed="1"]) { filter: contrast(0) brightness(1.65); }
+
+/* the cover of a work in a list also says why it is a tile */
+[data-adult-images="cover"] .book-cover[data-adult="1"]::after,
+[data-adult-images="hide"] .book-cover[data-adult="1"]::after {
+  content: "19";
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--ink-faint); font-weight: 700; font-size: var(--font-sm);
+  pointer-events: none;
+}
+
+/* a lightbox is opened on purpose: shown as it is */
+[data-adult-images="cover"] [data-adult="1"] .img-lightbox-img { filter: none; cursor: auto; }
+
+/* ── hide: the image is not drawn at all ── */
+[data-adult-images="hide"] [data-adult="1"] img:not(.img-lightbox-img),
+[data-adult-images="hide"] .note-item[data-adult="1"] video:not(.img-lightbox-img) { display: none; }
+[data-adult-images="hide"] .book-cover[data-adult="1"],
+[data-adult-images="hide"] .feed-card__image-strip[data-adult="1"] { background: var(--surface); }

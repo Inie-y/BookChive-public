@@ -1,0 +1,11 @@
+flask>=3.0
+python-dotenv>=1.0
+sqlalchemy>=2.0
+requests>=2.31
+cryptography>=42.0
+Pillow>=10.0
+av>=12.0
+beautifulsoup4>=4.12
+qrcode>=7.4
+jamo>=0.4.1
+psutil>=5.9

@@ -1,0 +1,124 @@
+/* ── Crawl tab ────────────────────────────────────────────────────────────────
+   Same flat language as Merge / Dupes: a `.title-group` heading per section, quiet text, no card outlines. One soft
+   fill (the import box) is the only container; every status is plain words. Order = how often it is used:
+   import, accounts, options, bad titles. */
+
+.adm-crawl-tab > .col { gap: 28px; }
+
+.adm-crawl-section,
+.platform-section,
+.adm-crawl-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Import: the link field and the file drop are ONE box ───────────────────── */
+.adm-import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  transition: background-color .15s, outline-color .15s;
+  outline: 1.5px dashed transparent;
+  outline-offset: -1.5px;
+}
+
+.adm-import-box.is-over { background: var(--surface); outline-color: var(--ink-faint); }
+.adm-import-box.is-uploading { opacity: .6; pointer-events: none; }
+
+.adm-crawl-form { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.adm-crawl-form .adm-url-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  height: var(--adm-control-h);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--font-sm);
+}
+
+/* no blue ring, no border: focus is the field turning a shade lighter (user 2026-11-19) */
+.adm-crawl-form .adm-url-input:focus { outline: none; background: var(--bg); }
+
+/* narrow screens: the field takes the whole first row, the button the second */
+@media (max-width: 560px) {
+  .adm-crawl-form .adm-url-input { flex-basis: 100%; }
+  .adm-crawl-form .adm-btn { flex: 1; }
+}
+
+/* The drop zone over the link field. A mouse gets a roomy target (the whole zone also opens the file picker); a touch
+   screen cannot drag files, so it shrinks to one "Add .txt files" row. While files are dragged over the box the zone fills
+   and its icon lifts. */
+.adm-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 88px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+/* The link field and the drop zone share the box's one light grey; a thin dashed line inside the box tells them apart. */
+.adm-import-box .adm-dropzone { margin-bottom: 4px; border-bottom: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.adm-dropzone:hover:not(:disabled) { background: var(--chip-hover-bg); color: var(--ink); }
+.adm-dropzone:disabled { cursor: progress; }
+.adm-dropzone__icon { flex: none; margin-bottom: 2px; color: var(--ink-faint); }
+.adm-dropzone__title { font-size: var(--font-sm); font-weight: 600; color: var(--ink); }
+.adm-dropzone__hint { font-size: var(--font-xs); color: var(--ink-faint); }
+.adm-dropzone__title--coarse { display: none; }
+.adm-import-box.is-over .adm-dropzone { background: var(--surface); }
+.adm-import-box.is-over .adm-dropzone__icon { color: var(--ink); }
+
+@media (pointer: coarse) {
+  .adm-dropzone { flex-direction: row; gap: 8px; min-height: 44px; padding: 0 14px; }
+  .adm-dropzone__icon { margin-bottom: 0; }
+  .adm-dropzone__title--fine, .adm-dropzone__hint { display: none; }
+  .adm-dropzone__title--coarse { display: inline; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .adm-dropzone { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 120ms var(--ease); }
+  .adm-dropzone__icon { transition: transform var(--dur) var(--ease-snap), color var(--dur) var(--ease); }
+  .adm-dropzone:active:not(:disabled) { transform: scale(.99); }
+  .adm-import-box.is-over .adm-dropzone__icon { transform: translateY(-3px); }
+}
+
+/* size/colour from `p p--soft p--compact` on the element */
+.adm-crawl-msg { padding: 2px 0; margin: 0; }
+.adm-crawl-msg--err { color: var(--danger); }
+
+/* ── Accounts: one row ───────────────────────────────────────────────────────── */
+.platform-hint { margin: 0; color: var(--ink-soft); font-size: var(--font-xs); line-height: 1.5; }
+
+/* ── Options: one SettingRow per line ──────────────────────────────────── */
+.adm-crawl-options__rows { display: flex; flex-direction: column; }
+
+/* ── Bad titles fold: a quiet row, not a grey bar ────────────────────────────── */
+/* a queued/started note is information, not success: no green */
+.adm-crawl-tab .adm-msg--ok { color: var(--ink-soft); }
+
+/* ── Imported files ──────────────────────────────────────────────────────────── */
+/* `.adm-crawl-tab` pages carry no outlined cards: a staged file is a soft fill, a finished one just dims. */
+.adm-crawl-tab .adm-staged-card { border: 0; background: var(--bg-2); }
+.adm-crawl-tab .adm-staged-card__header { background: transparent; border-bottom: 0; }
+.adm-crawl-tab .adm-staged-card.is-error { outline: 1px solid var(--danger); outline-offset: -1px; }
+.adm-crawl-tab .adm-upload-row { border: 0; background: var(--bg-2); }
+
+/* Phone: the drop zone is 44px high on a touch screen (above); the other controls get their 44px from admin.css. */
+
+.adm-clip-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.adm-clip-offer__url { flex: 1 0 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.adm-clip-offer__ask { flex: 1; min-width: 0; }

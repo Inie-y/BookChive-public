@@ -1,0 +1,36 @@
+name = "bookchive"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+# Cloudflare Access only guards the custom domain; the *.workers.dev URL would bypass it.
+workers_dev = false
+
+[[routes]]
+pattern = "your-domain.example"
+custom_domain = true
+
+# 정적 파일 (web/ 디렉토리) — Worker가 SPA도 같이 서빙
+# binding = "ASSETS" 필수: worker.js가 최종 catchall에서 env.ASSETS.fetch(request)를
+# 직접 호출한다 (line 784) — binding 이름이 없으면 env.ASSETS가 undefined가 되어
+# /library, /search, /notes 등 정적 파일과 매치되지 않는 모든 경로가 TypeError로
+# 500(에러코드 1101)을 낸다. 2026-08-25 배포 직후 실서비스에서 직접 발견 및 확인:
+# 배포 로그의 "Your Worker has access to the following bindings" 목록에 env.DB /
+# env.R2만 있고 env.ASSETS가 없었음 — 이 TOML에 binding 키가 아예 없었던 것이 원인.
+[assets]
+directory = "../../web"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# D1 데이터베이스
+[[d1_databases]]
+binding = "DB"
+database_name = "bookchive"
+database_id = "<your-d1-database-id>"
+
+# R2 버킷 — 책 본문 오프라인 캐시 (서버 꺼져도 책 읽기 가능)
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "bookchive-books"
+
+# 시크릿: wrangler secret put SYNC_TOKEN 으로 등록
+# SYNC_TOKEN — app.py ↔ Worker 인증에 사용

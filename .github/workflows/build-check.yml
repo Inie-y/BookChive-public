@@ -1,0 +1,30 @@
+name: Build check
+
+# Minimal CI for the "No check that main builds and deploys from a clean
+# checkout" TODO (devlogs/TODO.md, 🔴 section). A GitHub-hosted runner is a
+# genuinely clean checkout, unlike this project's shared local working tree --
+# the 2026-09-04 ASSETS-binding outage (a real fix sitting correct-but-
+# uncommitted in that shared tree) would have been caught here automatically
+# instead of needing a manual isolated-worktree deploy to surface it. Does
+# not deploy anything -- see deploy-worker.yml for the actual Cloudflare
+# Worker deploy, gated separately on secrets + the push-paths filter.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: npm ci + typecheck + build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

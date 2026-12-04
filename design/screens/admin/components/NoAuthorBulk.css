@@ -1,0 +1,14 @@
+/* ── Edit tab: "No author" list with one author field for many files ─────── */
+.adm-noauthor-toggle { margin: 0 14px 4px; align-self: flex-start; }
+/* the list column is a clipped flex column: this wrapper must fill what is left of it and let ONLY the list scroll
+   (it used to be a plain block, so the list grew past the column and the rest could not be reached) */
+.adm-noauthor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.adm-noauthor .adm-book-list { flex: 1; min-height: 0; overflow-y: auto; }
+.adm-noauthor__bar, .adm-noauthor__note { flex-shrink: 0; }
+.adm-noauthor__bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; }
+.adm-noauthor__name { flex: 1; min-width: 0; }
+.adm-noauthor__note { padding: 0 16px 6px; }
+.adm-noauthor__row { display: flex; align-items: center; gap: 4px; padding-left: 14px; border-bottom: 1px solid var(--line-2); }
+.adm-noauthor__row.is-active { background: var(--surface); }
+.adm-noauthor__open { flex: 1; min-width: 0; }
+.adm-noauthor__row .adm-book-row { border-bottom: 0; padding-left: 8px; }

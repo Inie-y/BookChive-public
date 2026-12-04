@@ -1,0 +1,15 @@
+/* ── "Ignored (N)" list at the bottom of the Dupes and Merge tabs ───────── */
+.adm-ignored { margin-top: 24px; }
+/* inside the Merge panel the sections are inset 16px; the list lines up with them */
+.adm-merge-panel .adm-ignored { margin-left: 16px; margin-right: 16px; }
+.adm-ignored__body { margin-top: 6px; }
+.adm-ignored__row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--line-2);
+}
+.adm-ignored__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.adm-ignored__title {
+  font-size: var(--font-sm); font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.adm-ignored__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

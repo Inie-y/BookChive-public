@@ -1,0 +1,29 @@
+{
+  "bookmarks": [],
+  "highlights": [
+    {
+      "bookAuthor": "Arthur Conan Doyle",
+      "bookTitle": "A Case of Identity",
+      "chapter": "0",
+      "chapter_id": "manual_003d325b4dca0fb5::0",
+      "color": "green",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s1ad9eb10afa",
+      "note": "The best-known sentence of this story.",
+      "selected_text": "life is infinitely stranger than anything which the mind of man could invent",
+      "text": "life is infinitely stranger than anything which the mind of man could invent"
+    }
+  ],
+  "notes": [],
+  "updated_at": 1795237099833,
+  "id": "manual_003d325b4dca0fb5",
+  "rating": 5.0,
+  "comments": [
+    {
+      "id": "mc8a57076c6",
+      "text": "A classic: short, clever, and easy to start with.",
+      "createdAt": "2026-11-21T04:58:19Z"
+    }
+  ],
+  "rating_at": 1795237099830
+}

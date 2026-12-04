@@ -1,0 +1,92 @@
+# 절대 올리지 말 것
+.env
+*.pyc
+__pycache__/
+.pytest_cache/
+node_modules/
+
+/data/
+!design/screens/library/
+!design/screens/series/
+ops/
+core_steps/
+
+*.log
+claude.md
+
+# 빌드 아티팩트 (소스 폴더에 생성되는 것)
+design/styles.css
+
+# 작업 잔재물
+_scratch/
+_trash/
+*_extracted.html
+_design_bundle/
+_debug*.py
+_debug*.json
+_debug*.txt
+_fix_*.py
+_restore_*.py
+_check*.py
+_check*.txt
+_test_*.py
+_test_*.txt
+_tmp_*.txt
+_patch_*.py
+_verify_*.py
+
+# 루트 임시 분석 파일
+css_compare.txt
+css_diff.txt
+parse_out.txt
+srcdoc_check.txt
+dry_run_out.txt
+design_from_preview.css
+design_style*.css
+design_style*.txt
+
+# 검증 스크립트·스크린샷 (루트)
+verify_*.png
+verify_*.mjs
+verify_shots.py
+_screenshots/
+
+# design 임시 분석
+design/css_conflicts.txt
+
+# 로컬 전용 (머신 종속 / 개인 데이터)
+# var/, settings.json, links.txt, retry.txt, collections.json, library.db,
+# merge_groups.json, sync/, cache/, cache_pages/, series/ all now live under
+# data/ (blanket-ignored above). Root-level bookchive.db is the one
+# exception -- deliberately NOT migrated into data/ yet, see devlogs/
+# TODO.md's separate "stale root bookchive.db" TODO.
+bookchive.db
+bookchive.db-shm
+bookchive.db-wal
+
+# 2026-08-23: a SEPARATE chrome_profile/ was found at repo root (not inside
+# data/, so NOT covered by the data/ blanket-ignore above) -- contains a
+# real Chrome profile including Network/Cookies (live Postype login
+# session). Was already `git add`-ed (staged, never committed/pushed --
+# unstaged immediately when found). This comment previously claimed
+# chrome_profile/ was already covered "under data/", which was true only
+# for data/chrome_profile/, not this root one -- root-anchored so this
+# rule can never accidentally also exempt something unrelated named
+# chrome_profile/ deeper in the tree.
+/chrome_profile/
+sample_books.json
+sample_output.txt
+
+# Claude Code 메모리
+.claude/
+fix_meta.tsv
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+
+.env.*
+!.env.example
+*.pem

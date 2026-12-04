@@ -1,0 +1,97 @@
+/* ── Settings > Queued operations (QueuedOpsSection.tsx) ────────────────────
+   Inside .settings-screen the .util-card is flat (no fill/border), so the rows
+   carry their own hairline separators. */
+
+.queue-note {
+  padding: 4px 0 8px;
+}
+
+.queue-note__warn {
+  margin-left: 8px;
+  color: var(--danger);
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.queue-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.queue-row:last-child { border-bottom: none; }
+
+.queue-row__main { flex: 1; min-width: 0; }
+
+.queue-row__label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.queue-row__target,
+.queue-row__meta {
+  margin-top: 2px;
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.queue-row__result {
+  margin-top: 4px;
+  font-size: var(--font-xs);
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+/* The status is plain text (no pill, no border): running, done, failed and "Already saved" differ by colour only. */
+.queue-chip {
+  flex-shrink: 0;
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+}
+
+.queue-chip--running { color: var(--ink); font-weight: 600; }
+.queue-chip--done { color: var(--ink-faint); }
+.queue-chip--failed { color: var(--danger); }
+/* Cancel / Overwrite: the app's flat text button (no border, no fill at rest; ActionBtn.css), kept small so a row stays one line. */
+.queue-row .queue-row__action {
+  flex: 0 0 auto;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 8px;
+  margin: 0;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  white-space: nowrap;
+}
+.queue-row__title { margin-top: 2px; font-size: var(--font-sm); font-weight: 600; overflow-wrap: anywhere; }
+/* the row's text is the link, but it looks like the plain text around it: no blue, no underline (user, 2026-12-03) */
+.queue-row__link { color: inherit; font: inherit; text-decoration: none; overflow-wrap: anywhere; }
+
+/* Cancel sits where the status chip does: the same flat text button, in the danger colour as a plain word */
+.queue-row .queue-row__cancel {
+  flex: 0 0 auto;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 8px;
+  margin: -4px -8px 0 0;       /* the word lines up with the row's right edge; the pressed area stays larger */
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  white-space: nowrap;
+}

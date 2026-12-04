@@ -1,0 +1,15 @@
+
+
+/* The confirm + plan modals are <Modal> (design/components/Modal.tsx)
+   now — the .adm-modal-overlay / .adm-modal / -title / -desc / -actions
+   shell is gone. Plan-specific content styling stays in admin.css
+   (.adm-plan-*). */
+
+
+/* .adm-btn--ink removed 2026-09-18 -- dead since `7acaa48` ("refactor:
+   admin confirm + plan modals onto Modal") migrated its one caller onto
+   the shared <ConfirmSheet>/<Modal> button styling; the CSS was never
+   cleaned up. Confirmed via `git log -p -S"adm-btn--ink" -- '*.tsx'` --
+   zero .tsx usage since. */
+
+

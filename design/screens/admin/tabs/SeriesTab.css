@@ -1,0 +1,57 @@
+
+
+/* ── Series tab internals ───────────────────────────────────────────────── */
+
+.adm-series-tab {
+  flex: 1;
+}
+/* The Suggestions bulk-actions bar is sticky at top: 0, and a sticky element sticks inside its scroll
+   container's PADDING, so the container's own top padding (and the column's) left a gap above the bar where
+   cards scrolled past visibly. The top spacing moves onto the tab header, which scrolls away with the content. */
+.adm-root .adm-series-tab { padding-top: 0; }
+.adm-series-tab > .col { padding-top: 0; }
+.adm-series-tab .adm-series-registry-head { padding-top: 16px; }
+
+/* Registry / Suggestions switch: two text tabs, the active one underlined. */
+.adm-series-views {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.adm-series-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: var(--font-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.adm-series-view:hover { color: var(--ink); }
+.adm-series-view.is-active { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* View switch: the new pane fades in and slides a few px from the side the user moved towards. */
+.adm-series-pane[data-dir="next"] { animation: adm-series-pane-next 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.adm-series-pane[data-dir="prev"] { animation: adm-series-pane-prev 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes adm-series-pane-next { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes adm-series-pane-prev { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .adm-series-pane[data-dir] { animation: none; }
+  .adm-series-tab > .col, .adm-series-view { transition: none; }
+}
+
+/* Wide enough for the registry's list + detail split; both views use this same width so switching does not resize. */
+.adm-series-tab > .col { max-width: 1040px; }
+
+/* Phone (user request 2026-10-31): the two view tabs were 17px and wrapped onto two lines each next to "New series";
+   now one 44px line each at the admin text size, and the actions drop below when the row is full. */
+@media (max-width: 767px) {
+  .adm-series-tab .adm-series-registry-head { flex-wrap: wrap; gap: 0 12px; }
+  .adm-series-views { gap: 16px; }
+  .adm-series-view { min-height: 44px; font-size: var(--font-sm); white-space: nowrap; }
+}

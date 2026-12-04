@@ -1,0 +1,40 @@
+/* ── The head of a book's own page (components/BookHero.tsx) ─────────────────────────────────────────────────────────
+   A big picture (series picture, else one from the book, else a grey that darkens downward) with the back arrow and the
+   "..." on it, the author's round photo with title / meta / rating at its lower left. */
+.book-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 260px;
+  margin: 0 calc(-1 * var(--pad)) 4px;
+  padding: 16px var(--pad);
+  background: var(--bg-2);
+  overflow: hidden;
+  color: #fff;
+}
+.book-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.62); }
+.book-hero__img--blur { inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); filter: blur(18px) brightness(0.58) saturate(1.15); }
+.book-hero--tone { filter: none; background: linear-gradient(135deg, var(--tone), color-mix(in srgb, var(--tone) 50%, #000)); }
+.book-hero--tone[data-tone="0"] { --tone: #b7826f; }
+.book-hero--tone[data-tone="1"] { --tone: #7f9aa0; }
+.book-hero--tone[data-tone="2"] { --tone: #c9b07a; }
+.book-hero--tone[data-tone="3"] { --tone: #6f8068; }
+.book-hero--tone[data-tone="4"] { --tone: #8f7ba0; }
+.book-hero--tone[data-tone="5"] { --tone: #4a5160; }
+.book-hero__scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .7)); }
+.book-hero__back { position: absolute; top: 8px; left: 8px; z-index: 2; color: inherit; }
+.book-hero__menu { position: absolute; top: 8px; right: 8px; z-index: 2; color: inherit; }
+.book-hero__menu .icon-btn { opacity: 1; background: none; color: inherit; }
+.book-hero__who { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.book-hero__who[role=button] { cursor: pointer; }
+.book-hero__text { min-width: 0; }
+.book-hero__title {
+  font-size: 20px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;   /* a long title (a thread's first post) stops at two lines */
+}
+.book-hero__sub { font-size: var(--font-xs); opacity: .85; }
+.book-hero__rating { margin-top: 2px; font-size: var(--font-md); font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.book-hero__stars { margin-top: 2px; margin-left: -6px; }   /* the stars' tap area starts a little left of the first star */
+.book-hero__stars .star-slot, .book-hero__stars .star-value { color: inherit; }
+.book-hero__source { display: inline-block; margin-bottom: 3px; padding: 0 5px; border-radius: 3px; background: rgb(75 85 99 / .85); color: #fff; font-size: 9px; font-weight: 500; line-height: 15px; letter-spacing: .3px; text-decoration: none; }
+.book-hero__source-sub { color: rgb(255 255 255 / .5); font-weight: 400; }   /* the detail in brackets: there, but quiet */

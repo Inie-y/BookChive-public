@@ -1,0 +1,50 @@
+/* ActionBtn.tsx: the one flat text button (reader panels / sheets / banners, Notes editors).
+   Square-ish (--r-md, like the old Notes buttons), no shadow, no outline, no fill at rest: a fill only on hover / press.
+   Buttons of one row are told apart by a thin "|" (bottom of this file); a lone primary button is the one filled button. */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.action-btn:hover:not(:disabled)  { background: var(--chip-hover-bg); }
+.action-btn:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.action-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* The main action is plain inside a row; alone it is the one filled button. */
+.action-btn--primary:only-child { background: var(--ink); color: var(--bg); }
+.action-btn--primary:only-child:hover:not(:disabled) { background: var(--ink-soft); }
+
+.action-btn--danger { color: var(--danger-text); }
+.action-btn--danger:hover:not(:disabled)  { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.action-btn--danger:active:not(:disabled) { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+
+/* In a button row: pushes this button to the far left. */
+.action-btn--start { margin-right: auto; }
+
+/* A thin "|" between neighbouring buttons of a row (the reader's Highlight | Note): drawn on the left edge of every
+   button that follows another one, for all three button families. */
+:is(.btn, .adm-btn, .action-btn) + :is(.btn, .adm-btn, .action-btn) { position: relative; }
+:is(.btn, .adm-btn, .action-btn) + :is(.btn, .adm-btn, .action-btn)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--line);
+  pointer-events: none;
+}

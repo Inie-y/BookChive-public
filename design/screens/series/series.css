@@ -1,0 +1,270 @@
+/* ============================================================
+   Series admin screen
+   Extracted from 5-screens.css
+   ============================================================ */
+
+/* ── Series admin screen ──────────────────────────────────────────────────── */
+/* display/flex-direction/background: shared screen-shell rule,
+   design/css/1-primitives.css (moved out 2026-09-17). */
+.series-screen--embedded { height: auto; background: transparent; }
+/* Embedded in the admin tab, the tab's own column already gives the width and side padding: the nested
+   .col would inset the list a second time and make it narrower than the Suggestions view. */
+.series-screen--embedded .col { max-width: none; padding: 0; }
+/* Same for the nested .col-scroll: the admin shell gives every .col-scroll its own 20px gutter and its own
+   scrollbar; the tab around the registry already provides both. */
+.adm-root .series-screen--embedded .col-scroll { padding: 0; overflow: visible; flex: none; }
+
+.series-embed-head {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 0 12px;
+}
+.series-detail-embed-head {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 10px;
+}
+
+/* .adm-toast moved to admin.css 2026-09-07 (it's the Management toast, not
+   series). .star-* moved to 1-primitives.css (shared rating widget). */
+
+/* registry filter -- reuses .series-search-wrap (see below), standalone at
+   the top of the list rather than nested in a modal .field */
+.series-list-search { margin: 4px 0 10px; }
+
+/* list */
+.series-list { padding: 8px 0; }
+.series-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 12px 16px; border-bottom: 1px solid var(--line-2);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+.series-card__body  { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.series-card__title { font-size: var(--font-sm); font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.series-card__meta   { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-faint); }
+.series-card__author { min-width: 0; font-size: var(--font-xs); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* info strip (detail top) */
+.series-info-strip { display: flex; gap: 8px; align-items: center; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+.series-info-id     { min-width: 0; font-size: var(--font-xs); color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.series-info-count  { font-size: var(--font-2xs); font-weight: 600; color: var(--ink-faint); margin-left: auto; }
+
+.series-action-bar {
+  display: flex; gap: 8px; padding: 10px 14px;
+  border-top: 1px solid var(--line); background: var(--bg);
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  position: sticky; bottom: 0; z-index: 10;
+}
+
+/* Embedded in the admin page there is no scroll container of its own, so `sticky; bottom: 0` stuck the bar to the
+   viewport bottom -- floating over the middle of a long member list. Embedded, the bar (and the undo offer) are plain
+   rows above the list (SeriesDetail.tsx renders them there). */
+.series-screen--embedded .series-action-bar {
+  position: static;
+  padding: 2px 0 12px;
+  border-top: 0;
+  background: transparent;
+  flex-wrap: wrap;
+}
+.series-screen--embedded .series-undo-bar {
+  margin: 0 0 12px;
+  border-top: 0;
+  border-radius: var(--r-lg);
+}
+
+/* Buttons here (and in .series-embed-head, below) use `.adm-btn`
+   (2026-09-18, replacing the generic `.btn`, which is blue -- see
+   MergePanel.css for the same fix + reasoning). `.adm-btn` has no
+   display:flex/gap of its own, unlike `.btn`, so the icon+label pairing
+   needs it declared locally. */
+/* The bar is sticky at the bottom of the screen: its menu opens upward. Embedded, the bar is in the page flow. */
+.series-action-bar .series-sort-menu { top: auto; bottom: calc(100% + 6px); }
+.series-screen--embedded .series-action-bar .series-sort-menu { top: calc(100% + 6px); bottom: auto; }
+
+.series-action-bar .adm-btn,
+.series-embed-head .adm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* a list row (the card button); a series is deleted from its detail screen, not from the list */
+.series-card-wrap { display: flex; align-items: stretch; border-bottom: 1px solid var(--line-2); }
+.series-card-wrap .series-card { border-bottom: none; }
+
+/* click-to-edit title / author (InlineText) */
+.series-info-edit { display: flex; flex-direction: column; }
+.series-inline {
+  display: inline-block; max-width: 100%; padding: 2px 6px; margin: 0 -6px; text-align: left;
+  background: none; border: 1px dashed transparent; border-radius: var(--r-sm);
+  color: inherit; font: inherit; cursor: text;
+}
+.series-inline:hover:not(:disabled) { border-color: var(--line); background: var(--surface); }
+.series-inline__empty { color: var(--ink-faint); font-style: italic; }
+.series-inline-input { width: 100%; }
+.series-title-edit { margin: 0; padding: 10px 16px 2px; font-size: var(--font-md); font-weight: 700; color: var(--ink); }
+.series-title-edit.series-inline-input { margin: 8px 16px 2px; width: calc(100% - 32px); }
+.series-author-edit { font-size: var(--font-xs); color: var(--ink-soft); }
+
+/* cover + author picture, set by hand */
+.series-images { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; padding: 12px 16px 4px; }
+.series-image-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.series-image-slot__cover { width: 96px; aspect-ratio: 2 / 3; border-radius: var(--r-sm); overflow: hidden; }
+.series-image-slot__label { max-width: 120px; font-size: var(--font-2xs); color: var(--ink-faint); text-align: center; overflow-wrap: anywhere; }
+.series-image-slot__actions { display: flex; gap: 6px; }
+
+/* member checklist */
+.series-members-all { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line-2); }
+.series-members { list-style: none; margin: 0; padding: 0; }
+.series-member {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px;
+  border-bottom: 1px solid var(--line-2); background: var(--bg);
+}
+.series-member--over { background: var(--surface); box-shadow: inset 0 2px 0 var(--accent); }
+.series-member__grip { color: var(--ink-faint); cursor: grab; user-select: none; letter-spacing: -2px; flex-shrink: 0; }
+.series-member__pos {
+  width: 34px; padding: 2px 4px; text-align: right; font-size: var(--font-xs);
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink-faint);
+}
+.series-member__pos:hover, .series-member__pos:focus { border-color: var(--line); background: var(--bg); color: var(--ink); outline: none; }
+.series-member__body { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 8px; }
+.series-member__title { font-size: var(--font-sm); color: var(--ink); }
+.series-member__sub { font-size: var(--font-xs); color: var(--ink-soft); }
+.series-member__meta { font-size: var(--font-2xs); }
+
+/* bulk selection + undo bars */
+.series-selection-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line-2);
+}
+.series-undo-bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+
+/* empty / status */
+.series-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 20px; color: var(--ink-faint); text-align: center; }
+/* size/colour from `p p--faint` on the element */
+.series-status { padding: 20px; text-align: center; }
+
+/* The modal shell is <Modal> (design/components/Modal.tsx) + the shared
+   .field / .field-input / .field-select primitives now (.series-modal* /
+   .series-field / .series-input / .series-select deleted 2026-09-09).
+   Only the book-picker internals + the merge/confirm message live here. */
+
+/* the "글 선택" picker section inside <ModalBody> — frame + cap its height
+   because it's one section among several in CreateSeriesModal. */
+.series-pick-field .series-pick-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+}
+
+/* book search row */
+.series-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--ink-faint);
+}
+.series-search-wrap .field-input { border: none; background: transparent; padding: 0; font-size: var(--font-sm); }
+.series-search-wrap button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.series-search-wrap button:hover { color: var(--ink); }
+
+.series-pick-list { display: flex; flex-direction: column; }
+.series-pick-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 4px;
+  border-bottom: 1px solid var(--line-2); cursor: pointer; text-align: left;
+  background: transparent; transition: background var(--dur) var(--ease);
+}
+.series-pick-row:hover { background: var(--surface); }
+.series-pick-row--added { opacity: 0.5; cursor: default; }
+.series-pick-row--selected { background: var(--chip-hover-bg); color: var(--ink); }
+.series-pick-row--selected:hover { background: var(--chip-hover-bg); }
+.series-plus-icon { color: var(--ink-faint); flex: none; transition: color var(--dur) var(--ease); }
+.series-pick-row:hover .series-plus-icon { color: var(--ink); }
+.series-pick-row--selected .series-pick-title { color: var(--ink); font-weight: 600; }
+.series-pick-badge { margin-left: 8px; font-size: var(--font-xs); color: var(--ink-soft); font-weight: 700; }
+.series-pick-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.series-pick-title  { font-size: var(--font-sm); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.series-pick-author { font-size: var(--font-xs); color: var(--ink-faint); }
+
+/* merge description */
+/* .series-merge-desc was exactly `.p p--soft` -- rule removed 2026-09-06 */
+/* size/colour/margin/line-height from `.p` on the element */
+.series-confirm-msg { white-space: pre-line; }
+
+.series-check-icon { color: var(--ink); }
+
+/* "Hide already added" toggle under the Add entry search box + the page loader below its list */
+.series-hide-added { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; font-size: var(--font-xs); color: var(--ink-soft); cursor: pointer; }
+.series-hide-added input { accent-color: var(--ink); }
+.series-show-more { align-self: center; margin: 12px 0; }
+
+/* keyword completions under the picker search boxes */
+.series-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.series-suggest__chip {
+  height: 26px; padding: 0 10px; border: 0; border-radius: var(--r-pill);
+  background: var(--surface); color: var(--ink-soft); font-size: var(--font-xs); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.series-suggest__chip:hover { background: var(--chip-hover-bg); color: var(--ink); }
+
+/* ── Split view (embedded in the Admin Series tab, wide screens) ─────────────
+   Registry list on the left, the open series on the right: picking another series swaps the right pane and the
+   list stays where it is (no detour back to the list). The list column keeps its own scroll, so a long series on
+   the right never pushes the list out of reach. */
+.series-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.series-split__list {
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+}
+.series-split__detail { min-width: 0; animation: series-split-in 180ms ease-out both; }
+.series-split__empty { padding: 48px 0; text-align: center; }
+.series-card-wrap.is-active { background: var(--surface); border-radius: var(--r-md); }
+.series-card-wrap.is-active .series-card { background: transparent; }
+@keyframes series-split-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .series-split__detail { animation: none; } }
+
+/* Phone (user request 2026-10-31). The search row is ONE 44px target (the field fills the box, no padding of the box's
+   own); the series list's pager gets a finger-sized hit area; the detail's inline-edit
+   title/author, the select-all row and every member row are 44px+ (the checkbox sits in its own 44px label). Dragging a
+   row does not work with a finger, so the grip is hidden and the position box -- type a number, the row moves -- is the
+   way to reorder, drawn as a real field. */
+@media (max-width: 767px) {
+  .series-search-wrap { padding: 0 12px; }
+  .adm-series-tab .pager__btn { min-width: 44px; height: 44px; font-size: var(--font-sm); }
+  .series-inline { display: inline-flex; align-items: center; min-height: 44px; }
+  .series-members-all { min-height: 44px; }
+  .series-member { min-height: 56px; padding: 4px 12px 4px 4px; gap: 4px; }
+  .series-member__grip { display: none; }
+  .series-member__check { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; cursor: pointer; }
+  .series-member__check input, .series-members-all input { width: 20px; height: 20px; }
+  .series-member__pos { width: 48px; min-height: 44px; text-align: center; font-size: 16px; border-color: var(--line); background: var(--bg); color: var(--ink); }
+}

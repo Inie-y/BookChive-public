@@ -1,0 +1,79 @@
+/* The series beside a thread (ThreadSeriesRail.tsx). Fixed: the window is what scrolls in the thread reader.
+   Rendered from 1024px up only, so no media query is needed here. */
+.reader-screen--rail { --series-rail-w: 320px; }
+.reader-screen--rail .reader-body { padding-right: var(--series-rail-w); }
+/* the footer's Prev / Next stays centred under the thread, not under the window */
+.reader-screen--rail .read-foot { left: calc(50% - var(--series-rail-w) / 2); }
+
+.series-rail {
+  position: fixed;
+  top: var(--bar-h);
+  right: 0;
+  bottom: 0;
+  width: var(--series-rail-w);
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  z-index: 20;
+}
+.series-rail__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+}
+.series-rail__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-compact);
+  font-weight: 600;
+}
+.series-rail__list {
+  position: relative;          /* rows measure offsetTop against the list */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 16px;
+}
+.series-rail__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.series-rail__row:hover { background: var(--surface); }
+.series-rail__row[aria-current="true"] { background: var(--bg-2); cursor: default; }
+.series-rail__row.is-read:not([aria-current="true"]) .series-rail__title { color: var(--ink-soft); }
+.series-rail__thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.series-rail__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.series-rail__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.series-rail__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.series-rail__row[aria-current="true"] .series-rail__title { font-weight: 700; }

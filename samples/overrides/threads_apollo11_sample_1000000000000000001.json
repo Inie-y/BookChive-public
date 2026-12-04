@@ -1,0 +1,41 @@
+{
+  "bookmarks": [],
+  "highlights": [
+    {
+      "bookAuthor": "Apollo 11 transcript (sample)",
+      "bookTitle": "Apollo 11: landing and first step on the Moon, July 20-21, 1969.",
+      "chapter": "0",
+      "chapter_id": "threads:apollo11_sample:1000000000000000001::0",
+      "color": "yellow",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s129a4a2070a",
+      "note": "Armstrong's report of the landing.",
+      "selected_text": "Houston, Tranquility Base here. The Eagle has landed.",
+      "text": "Houston, Tranquility Base here. The Eagle has landed."
+    },
+    {
+      "bookAuthor": "Apollo 11 transcript (sample)",
+      "bookTitle": "Apollo 11: landing and first step on the Moon, July 20-21, 1969.",
+      "chapter": "0",
+      "chapter_id": "threads:apollo11_sample:1000000000000000001::0",
+      "color": "blue",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s258ba709576",
+      "note": "The (a) is in parentheses in the transcript: it is hard to hear in the recording.",
+      "selected_text": "That's one small step for (a) man; one giant leap for mankind.",
+      "text": "That's one small step for (a) man; one giant leap for mankind."
+    }
+  ],
+  "notes": [],
+  "updated_at": 1795237100677,
+  "id": "threads:apollo11_sample:1000000000000000001",
+  "comments": [
+    {
+      "id": "m5b6b8748e7",
+      "text": "Reads best slowly, one line at a time.",
+      "createdAt": "2026-11-21T04:58:20Z"
+    }
+  ],
+  "rating": 4.5,
+  "rating_at": 1795237100674
+}

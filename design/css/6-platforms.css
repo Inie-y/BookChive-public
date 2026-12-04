@@ -1,0 +1,336 @@
+/* ============================================================
+   Layer 6: Platform layout rules
+
+   Mobile web: compact, thumb-first.
+   Desktop web: wider information surfaces.
+   Installed app/PWA: safe-area aware.
+   ============================================================ */
+
+/* ── Global ─────────────────────────────────────────────────── */
+
+/* ── Mobile (max-width: 767px) ──────────────────────────────── */
+
+@media (max-width: 767px) {
+  :root {
+    --platform-grid-min: 108px;
+    --bar-h: 52px;
+  }
+
+  /* Every non-reader screen's .col (library/detail/search/add/notes/
+     settings/author/series/admin -- see design/css/1-primitives.css:423)
+     used the fixed 24px --pad-lg side padding at every viewport, unlike
+     the reader's own mobile-tuned --reader-pad (design/app.tsx). Tightened
+     to the standard 16px --pad token here so mobile side margins read
+     consistently across the whole app (user request, 2026-08-21). Reader
+     screens are unaffected: .reader-screen .reader-pref-scroll .col
+     (reader.css) is more specific and always wins regardless of source
+     order. */
+  .col {
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  .page-bar {
+    flex: 0 0 var(--bar-h);
+    left: 0;
+    right: 0;
+  }
+
+  /* Header glyphs on the same edges as the page content (.col pads --pad): the
+     breadcrumb button pads its label by 8px and the 44px search button centres a
+     16px glyph (14px of empty space), so the header's own padding is the --pad
+     minus those. While searching, the bordered input pill takes the full --pad. */
+  .app-header {
+    padding-left: calc(var(--pad) - 8px);
+    padding-right: calc(var(--pad) - 14px);
+  }
+
+  .app-header:has(> .app-header__search) {
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  .read-title {
+    font-size: var(--font-2xl);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .read-meta {
+    margin-bottom: 8px;
+  }
+
+  .read-body {
+    /* Floor lowered from 1.82 (was fighting the new 1.8 Postype-matched
+       default below it -- user request, 2026-09-04) to 1.6, just enough to
+       still guard against an unreasonably tight custom reader-leading
+       value without overriding the new intended default. */
+    line-height: max(var(--reader-leading), 1.6);
+  }
+
+  .reader-para {
+    margin-bottom: max(var(--reader-para-gap), 0.5em);
+  }
+
+  .detail-screen .det-cta-row {
+    position: sticky;
+    bottom: 12px;
+    z-index: 8;
+    margin-top: 18px;
+  }
+
+  .detail-screen .col {
+    padding-bottom: 104px;
+  }
+
+    .sheet-card {
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+
+  .sheet-head {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  }
+
+/* ── Desktop (min-width: 768px) ─────────────────────────────── */
+
+@media (min-width: 768px) {
+  :root {
+    --platform-grid-min: 148px;
+    --platform-content-max: 810px;
+    --platform-reader-max: 730px;
+  }
+
+  .library-screen .col,
+  .search-screen .col,
+  .notes-screen .col,
+  .settings-screen .col,
+  .author-screen .col {
+    max-width: var(--platform-content-max);
+  }
+
+  .detail-screen .col {
+    max-width: var(--platform-content-max);
+  }
+
+  .reader-screen .col {
+    max-width: var(--platform-reader-max);
+  }
+
+  /* Desktop keeps nav-toggle/spacer visible next to the search box
+     (App.tsx only hides them on mobile), so this can go back to a small
+     right-aligned pill instead of the mobile full-row takeover above. */
+  .app-header__search {
+    flex: 0 0 auto;
+    width: 300px;
+  }
+
+  .reader-head-page {
+    font-size: var(--font-2xs);
+  }
+
+  .reader-pref-scroll .col {
+    padding-top: calc(var(--bar-h) + 42px);
+    padding-bottom: 132px;
+  }
+
+  .read-title {
+    font-size: 32px;
+    line-height: 1.18;
+    margin-bottom: 24px;
+  }
+
+  .read-meta {
+    margin-bottom: 10px;
+  }
+
+  .read-body {
+    line-height: max(var(--reader-leading), 1.9);
+    font-size: var(--font-md);
+  }
+
+  .reader-para {
+    margin-bottom: max(var(--reader-para-gap), 0.5em);
+  }
+
+  .lib-section-head {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .library-screen .lib-kind-pills {
+    padding: 0 0 10px;
+  }
+
+  .library-screen .feed-list {
+    margin-top: 0;
+    padding-top: 2px;
+  }
+
+  .lib-section-head {
+    padding: 34px 0 12px;
+  }
+
+  .book-list {
+    border: none;
+    border-radius: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+
+            .toc-panel--desktop {
+    width: 300px;
+    border-left: 1px solid var(--line);
+  }
+
+  .toc-panel__inner {
+    padding: 18px 18px 24px;
+  }
+
+  .toc-panel__head {
+    font-size: var(--font-compact);
+  }
+
+  .toc-panel__list {
+    gap: 2px;
+  }
+
+  .toc-item {
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: var(--r-md);
+  }
+
+  .adm-body {
+    max-width: none;
+  }
+
+  .adm-books-layout.has-panel .adm-list-col {
+    width: min(34vw, 380px);
+  }
+
+  .adm-panel-col {
+    min-width: 0;
+  }
+
+  .adm-empty {
+    display: grid;
+    place-items: center;
+    min-height: 96px;
+    border: 1px dashed var(--line);
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--surface) 42%, transparent);
+  }
+
+  .sheet {
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  .sheet-card {
+    width: min(640px, calc(100vw - 64px));
+    max-height: min(760px, calc(100dvh - 64px));
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+  }
+
+  .sheet-card--confirm {
+    width: min(520px, calc(100vw - 64px));
+  }
+}
+
+/* ── Reader TOC ─────────────────────────────────────────────── */
+
+@media (min-width: 768px) and (max-width: 1179px) {
+  .reader-body--toc .reader-pref-scroll .col {
+    max-width: var(--platform-reader-max);
+  }
+
+  .reader-body--toc .toc-panel--desktop {
+    width: min(320px, 34vw);
+    background: var(--bg-card);
+    border-right: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 1180px) {
+  .reader-body--toc .reader-pref-scroll .col {
+    max-width: min(var(--platform-reader-max), calc(100vw - 360px));
+  }
+}
+
+/* ── Large desktop (1280px+) ────────────────────────────────── */
+
+@media (min-width: 1280px) {
+  :root {
+    --platform-grid-min: 172px;
+  }
+
+  .detail-screen .col,
+  .library-screen .col,
+  .search-screen .col,
+  .notes-screen .col,
+  .settings-screen .col,
+  .author-screen .col {
+    max-width: var(--platform-content-max);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1179px) {
+  .library-screen .col {
+    max-width: 730px;
+  }
+}
+
+/* ── Touch (phones, tablets, the Android app) ───────────────── *
+ * A finger needs about 40px: the small icon buttons and menu rows grow; the look stays. */
+@media (pointer: coarse) {
+  .icon-btn--sm { min-width: 40px; min-height: 40px; }
+  .tweet-card-more-btn { width: 40px; height: 40px; }
+  .popover--menu .dropdown__item { min-height: 44px; }
+}
+
+/* ── PWA / standalone ───────────────────────────────────────── */
+
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  .phone {
+    height: 100dvh;
+  }
+}
+
+[data-app-mode="standalone"] body {
+  overscroll-behavior-y: none;
+}
+
+/* No overscroll-behavior on .col-scroll & co: the page (body) scrolls, and .col-scroll is a scroll container only because
+   it clips sideways. "contain" on it kept every touch from reaching the page, so the Library could not be scrolled in the
+   installed app (2026-11-29). */
+
+@media (display-mode: standalone) and (max-width: 767px) {
+  .page-bar,
+  .app-header {
+    height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .reader-topbar {
+    height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .toast,
+  .sync-toast {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .read-foot {
+    bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  }
+}

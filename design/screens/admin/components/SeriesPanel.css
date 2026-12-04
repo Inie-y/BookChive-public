@@ -1,0 +1,65 @@
+/* ── Series panel (Edit tab sidebar) ───────────────────────────────────────────
+   The series the open file belongs to, in the BookEditPage sidebar. Mobile first: rows are 44px tall touch targets;
+   from 768px they tighten to a desktop list. */
+
+.series-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 4px 10px 12px 14px;
+  overflow-y: auto;
+}
+
+.series-panel__head { display: flex; align-items: center; justify-content: space-between; }
+.series-panel__label { font-size: var(--font-xs); font-weight: 600; color: var(--ink-faint); }
+
+.series-panel__title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.series-panel__title { font-size: var(--font-sm); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; line-height: 1.35; }
+.series-panel__count { flex-shrink: 0; }
+
+.series-panel__members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.series-panel__member {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px;
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: var(--font-sm); text-align: left; cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.series-panel__member:hover { background: var(--surface); }
+.series-panel__member.is-cur { background: var(--surface); color: var(--ink); font-weight: 600; cursor: default; }
+.series-panel__n { width: 22px; flex-shrink: 0; font-size: var(--font-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.series-panel__t { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.series-panel__sub { flex-basis: 100%; padding-left: 30px; font-size: var(--font-xs); font-weight: 400; color: var(--ink-faint); overflow-wrap: anywhere; }
+
+.series-panel__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.series-panel__actions .adm-btn { height: 40px; min-height: 40px; padding: 0 14px; font-size: var(--font-compact); }
+
+/* "New series" dialog (NewSeriesModal): the line above the file picker */
+.new-series__hint { margin: 0 0 8px; }
+
+/* "Add to series": the series choices */
+.series-picker__search { margin-bottom: 8px; }
+.series-picker__list { list-style: none; margin: 0; padding: 0; max-height: 50dvh; overflow-y: auto; }
+.series-picker__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit; font-size: var(--font-sm); text-align: left; cursor: pointer;
+}
+.series-picker__row:hover { background: var(--surface); }
+.series-picker__row--new { font-weight: 600; }
+.series-picker__title { min-width: 0; overflow-wrap: anywhere; }
+.series-picker__count { flex-shrink: 0; }
+
+@media (min-width: 768px) {
+  .series-panel__member { min-height: 0; padding: 6px 10px; }
+  .series-panel__actions .adm-btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: var(--font-xs); }
+  .series-picker__row { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .series-panel__member { transition: none; }
+}

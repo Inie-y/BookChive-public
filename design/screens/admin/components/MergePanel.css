@@ -1,0 +1,371 @@
+
+
+/* ── Series-registry tab header + merge-suggestion inbox ─────────────────── */
+
+.adm-series-registry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.adm-series-registry-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "New series" / "Series Suggestions" use `.adm-btn adm-btn--ghost` now
+   (2026-09-18 -- were the generic `.btn btn--ghost`, which is blue-bordered
+   in 1-primitives.css, not the neutral grey admin.css's own `.adm-btn--ghost`
+   is; same fix as the Series-screen action bar, series.css). `.adm-btn`
+   itself has no display:flex/gap (unlike `.btn`), so the icon+label pairing
+   needs it declared locally. */
+.adm-series-registry-actions .adm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* Only the count chip is bespoke. */
+.adm-inbox-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--font-nano);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The suggestions inbox is an inline view of the Series tab (.adm-merge-view). These strip MergePanel's own
+   card frame so it sits flush in the tab and hide its title (the tab switch already names the view). */
+.adm-merge-view .adm-merge-panel {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  overflow: visible;
+}
+/* Bulk actions stay in reach while the list scrolls under them. */
+.adm-merge-view .adm-merge-panel-head {
+  padding: 12px 0 10px;
+  justify-content: flex-end;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+.adm-merge-view .adm-merge-panel-title { display: none; }
+
+
+/* ── Merge suggestion panel ─────────────────────────────────────────────── */
+
+.adm-merge-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+
+/* Flat header -- no fill tint (brief: "replace the large gray box").
+   The border-bottom stays: it's the list's top divider, not decoration. */
+.adm-merge-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+
+.adm-merge-panel-title {
+  font-size: var(--font-compact);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* Monochrome count pill -- a suggestion count is not a call to action, so
+   it uses the neutral chip surface, not the one structural --accent. */
+.adm-merge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-lg);
+  background: var(--chip-hover-bg);
+  color: var(--ink-soft);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+}
+
+
+.adm-merge-panel-actions {
+  display: flex;
+  gap: 6px;
+}
+
+
+/* Sizing only -- colour belongs to the variant class (.adm-btn--primary /
+   --secondary / --danger). This used to hardcode background/border here,
+   which silently defeated every variant and made "모두 묶기" / "통합" read
+   as ghost buttons despite carrying --primary. */
+.adm-merge-btn {
+  cursor: pointer;
+}
+
+
+.adm-merge-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* Per-row actions: monochrome. 통합 = solid --ink (the token form of the
+   brief's "Deep Slate", auto-inverts in dark); 분리 = neutral ghost.
+   Wins over admin.css's ".adm-merge-card .adm-btn--primary" outline-accent
+   rule by source order (MergePanel.css is concatenated after admin.css). */
+
+/* Header bulk actions step down to plain outline -- the per-row 통합 is
+   now the emphasised action, not "모두 묶기". "레지스트리 초기화" keeps
+   --btn--danger (transparent fill + danger-tinted text/border): it deletes
+   every series-registry definition, so it must stay visually distinct from
+   a routine action -- NOT flattened to an identical outline button. */
+
+
+.adm-merge-btn--reload {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  font-size: var(--font-icon);
+  line-height: 1;
+}
+
+
+/* size/colour/margin from `p p--faint p--compact` on the element */
+.adm-merge-empty, .adm-merge-error, .adm-merge-snapshot {
+  padding: 16px 14px;
+}
+/* Accept All can report several failures, one per line. */
+.adm-merge-error { white-space: pre-line; }
+
+.adm-merge-error { color: var(--danger); }
+
+
+.adm-merge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+
+.adm-merge-card {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+
+.adm-merge-card:last-child { border-bottom: none; }
+
+
+.adm-merge-card-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+
+/* editable suggested series title (Merge New Files cards) */
+.adm-merge-title-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  width: auto;
+  font-size: var(--font-compact);
+  font-weight: 600;
+}
+
+
+/* colour from `p p--faint`; 11px is below the .p scale */
+.adm-merge-author {
+  font-size: var(--font-2xs);
+}
+
+
+/* colour from `p p--soft`; 11px is below the .p scale */
+.adm-merge-reason {
+  font-size: var(--font-2xs);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  max-width: 100%;
+}
+
+
+.adm-merge-titles {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+
+/* size/colour from `p p--faint p--sm` on each <li> -- also fixes a latent
+   bug: `color: var(--ink-dim)` referenced an undefined token, so the
+   titles rendered with the inherited colour instead of a dimmed one. */
+.adm-merge-titles li {
+  padding-left: 10px;
+  position: relative;
+}
+
+
+.adm-merge-titles li::before {
+  content: "·";
+  position: absolute;
+  left: 2px;
+  color: var(--ink-faint);
+}
+
+
+/* Checklist rows (MergeMemberList): the checkbox replaces the "·" marker. */
+.adm-merge-members li { padding-left: 0; }
+.adm-merge-members li::before { content: none; }
+
+.adm-merge-member {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  cursor: pointer;
+}
+
+.adm-merge-member input { margin: 0; align-self: center; flex-shrink: 0; }
+.adm-merge-member-title { color: var(--ink); }
+.adm-merge-member-sub { color: var(--ink-soft); }
+.adm-merge-member-meta { font-size: var(--font-2xs); }
+
+
+.adm-merge-card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+
+.adm-merge-count::before { display: none; }
+
+
+.adm-merge-panel { padding: 0; background: var(--surface-raised); border-color: var(--line); border-radius: var(--r-lg); }
+
+
+/* Denser rows -- tighter vertical padding, horizontal kept for breathing
+   room against the divider. (brief: "reduce card padding") */
+.adm-merge-card { padding: 10px 16px; gap: 8px; }
+
+
+/* ── Sections ─────────────────────────────────────────────────────────────── */
+/* Status colour rule (admin.css, UI review 2026-09-03): neutral chips for every
+   state. Every token below is defined in design/css/0-tokens.css;
+   tests/unit/merge-panel-css.test.ts guards that and the absence of
+   hardcoded hues (2026-09-25: the old green/blue tints and 10 undefined
+   tokens are gone). */
+
+.adm-merge-section {
+  margin-bottom: 16px;
+}
+
+/* Headings and descriptions inset like the cards (16px), not flush left. */
+.adm-merge-section-head {
+  margin-bottom: 8px;
+  padding: 12px 16px 0;
+}
+
+.adm-merge-section-head .adm-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Count chip inside a heading: compact, no leading dot. */
+.adm-merge-section-head .adm-stat-badge {
+  padding: 2px 8px;
+  font-size: var(--font-2xs);
+}
+.adm-merge-section-head .adm-stat-badge::before { display: none; }
+
+.adm-merge-section-desc {
+  margin: 6px 0 12px;
+  padding: 0 16px;
+}
+/* Inside a head that already has the 16px inset (Add to Existing Series). */
+.adm-merge-section-head .adm-merge-section-desc { padding: 0; }
+
+.adm-merge-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  font-size: var(--font-2xs);
+  color: var(--ink-faint);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+
+.adm-merge-new-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+}
+
+/* Header bulk actions stay quiet -- the per-row 통합 is the emphasised action, not "모두 묶기" -- so their
+   `--primary` class is shown as a plain button. "레지스트리 초기화" keeps `--danger`. */
+.adm-merge-panel-actions .adm-btn--primary { background: transparent; color: var(--ink-soft); }
+.adm-merge-panel-actions .adm-btn--primary:hover:not(:disabled) { background: var(--chip-hover-bg); color: var(--ink); }
+
+/* Phone (user request 2026-10-31): the whole member row is the tap target, so it is at least 44px high.
+   (2026-11-16) Same left edge for the page, the headings and the cards, equal 44px controls, one row per member. */
+@media (max-width: 767px) {
+  /* bulk actions: equal controls on one row (they used to be three different sizes, right-aligned) */
+  .adm-merge-view .adm-merge-panel-head { justify-content: stretch; padding: 10px 0; }
+  .adm-merge-panel-actions { width: 100%; gap: 8px; }
+  .adm-merge-panel-actions .adm-btn { flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; font-size: var(--font-sm); }
+  .adm-merge-panel-actions .adm-merge-btn--reload { flex: 0 0 44px; width: 44px; height: 44px; font-size: var(--font-md, 18px); }
+
+  /* one inset, not two: headings and cards line up with the page */
+  .adm-merge-section-head { padding: 12px 0 0; }
+  .adm-merge-section-desc { padding: 0; }
+  .adm-merge-card { padding: 16px 0; gap: 10px; }
+
+  /* title on its own row, author and reason under it */
+  .adm-merge-title-input { flex: 1 1 100%; }
+  .adm-merge-card-meta { gap: 6px 10px; margin-bottom: 4px; }
+
+  /* a member is one row: tick, title, then its size and date at the right */
+  .adm-merge-titles { gap: 0; margin: 0 0 6px; }
+  .adm-merge-member { min-height: 44px; align-items: center; flex-wrap: nowrap; gap: 10px; }
+  .adm-merge-member input { width: 20px; height: 20px; }
+  .adm-merge-member-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-merge-member-sub { display: none; }
+  .adm-merge-member-meta { flex: 0 0 auto; white-space: nowrap; }
+
+  /* Merge / Separate: the same size, side by side */
+  .adm-merge-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .adm-merge-card-actions .adm-btn { width: 100%; height: 44px; min-height: 44px; font-size: var(--font-sm); }
+}

@@ -1,0 +1,50 @@
+/* The bottom tab bar of the Android app (components/BottomNav.tsx). `.phone--tabbed` marks a screen that has it: the page leaves
+   room for the bar, and whatever sits at the bottom edge moves up above it. */
+.phone--tabbed { --tabbar-h: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  height: var(--tabbar-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.bottom-nav__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: var(--font-xs);
+  cursor: pointer;
+}
+
+.bottom-nav__item.is-active { color: var(--ink); font-weight: 600; }
+
+.phone--tabbed .app-shell { padding-bottom: var(--tabbar-h); }
+
+/* the header only names the section: switching is the bar's job */
+.phone--tabbed .app-breadcrumb__root-toggle,
+.phone--tabbed .app-breadcrumb__menu { display: none; }
+
+.phone--tabbed .toast,
+.phone--tabbed .sync-toast,
+.phone--tabbed .offline-bar,
+.phone--tabbed .adm-root .adm-toast,
+.phone--tabbed .detail-screen .det-cta-row { bottom: calc(var(--tabbar-h) + 12px); }
+.phone--tabbed .series-action-bar { bottom: var(--tabbar-h); }
+
+/* typing: the keyboard needs the room, and the bar would ride on top of it */
+.phone--tabbed:has(input:not([type="checkbox"], [type="radio"], [type="file"]):focus, textarea:focus) .bottom-nav { display: none; }

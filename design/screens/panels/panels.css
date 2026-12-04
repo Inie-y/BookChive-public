@@ -1,0 +1,656 @@
+/* ============================================================
+   Panels: Search, Add, BookDetail, Author, Settings, Login
+   Extracted from 5-screens.css
+   ============================================================ */
+
+/* ── Search: scope filter row ─────────────────────────────── */
+
+/* Scope filter: plain text tabs split by a hairline "|", no fill (2026-11-19 search remodel). */
+.search-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+/* One underline that slides to the selected tab (x / width come from the TSX via --tab-x / --tab-w). */
+.search-tabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: var(--tab-w, 0);
+  transform: translateX(var(--tab-x, 0));
+  background: var(--ink);
+  pointer-events: none;
+}
+.search-tab {
+  padding: 8px 10px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--font-compact);
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.search-tab:first-of-type { padding-left: 0; }
+.search-tab:hover { color: var(--ink); }
+.search-tab.is-on { color: var(--ink); font-weight: 600; }
+.search-tabs__sep { width: 1px; height: 12px; background: var(--line); }
+
+/* Tag list under the filters: "Show more" and the hidden-tags note. */
+.search-tags-more {
+  margin-top: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.search-tags-more:hover { text-decoration: underline; }
+.search-tags-hint { margin: 6px 0 0; font-size: var(--font-2xs); line-height: 1.5; color: var(--ink-soft); }
+
+/* Motion (skipped for prefers-reduced-motion): the tab underline slides, sections and new chips rise in, buttons give on press. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes search-rise { from { opacity: 0; transform: translateY(6px); } }
+  .search-tabs::after { transition: transform var(--dur) var(--ease-snap), width var(--dur) var(--ease-snap); }
+  .search-section { animation: search-rise 220ms var(--ease) both; }
+  .search-screen .tag--fresh { animation: search-rise 220ms var(--ease) both; }
+  .search-screen .empty-note { animation: search-rise 160ms var(--ease) both; }
+  .search-tab, .search-tags-more, .search-screen .tag--link { transition: color var(--dur) var(--ease), background var(--dur) var(--ease), transform 120ms var(--ease); }
+  .search-tab:active, .search-tags-more:active, .search-screen .tag--link:active { transform: scale(.96); }
+}
+
+.search-section {
+  padding: 0;
+}
+
+/* Fulltext (body scope) chapter-level results */
+.search-ft-list { list-style: none; padding: 0; margin: 0; }
+.search-ft-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+.search-ft-item:last-child { border-bottom: none; }
+.search-ft-item:hover { background: var(--bg-2); margin: 0 -8px; padding: 10px 8px; border-radius: var(--r-md); }
+/* `.col-scroll` is overflow-x:hidden, which makes overflow-y compute to auto: the column was sized to its rows and clipped a
+   row's "..." popup that hangs below the last row. `clip` hides the sideways overflow without turning it into a scroll box. */
+.search-screen:not(.search-screen--compact) .col-scroll { overflow-x: clip; overflow-y: visible; }
+
+/* the Library row's "..." menu sits top-right of each body-text hit; the title keeps clear of it */
+.search-ft-item { position: relative; }
+.search-ft-more { position: absolute; top: 6px; right: 0; }
+.search-ft-item:hover .search-ft-more { right: 8px; }
+/* The "..." trigger is `opacity: 0` until `.feed-card:hover` (library.css). A search result is not inside a .feed-card, so it
+   never appeared at all (user 2026-10-21: "add the ... toggle to each result"): visible here, quieter until hovered. */
+.search-ft-item .feed-card__more,
+.book-row .feed-card__more { opacity: 0.6; }
+.search-ft-item:hover .feed-card__more,
+.book-row:hover .feed-card__more,
+.search-ft-item .feed-card__more:focus-visible,
+.book-row .feed-card__more:focus-visible { opacity: 1; }
+.search-ft-title { font-size: var(--font-sm); font-weight: 500; color: var(--ink); padding-right: 36px; }
+.search-ft-chapter { font-size: var(--font-xs); color: var(--ink-soft); margin-top: 2px; }
+.search-ft-preview { font-size: var(--font-xs); color: var(--ink-faint); margin-top: 4px; line-height: 1.5; }
+.search-ft-preview mark { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--ink); border-radius: var(--r-sm); padding: 0 1px; }
+
+/* Search result book rows */
+.book-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.book-row-body { flex: 1; min-width: 0; }
+.book-row-title {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+.book-row-meta .dot { opacity: 0.5; }
+.book-row-tail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.book-row-cover {
+  width: 40px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.book-row-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Search: "더보기" -- compact-mode-only, routes to the full search
+   screen (onSeeAll => go("search")) with the same query. ───────────── */
+.search-see-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line-2);
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+  transition: color var(--dur) var(--ease);
+}
+
+.search-see-all:hover { color: var(--ink); }
+
+/* ── Search: compact mode (docked inline under the header, see .nav-inline-
+   panel in design/css/1-layout.css) ─────────────────────────────────────
+   User feedback: the inline dropdown reused full-page type/control sizes
+   and read as oversized/overwhelming for a header dropdown. Every rule
+   below only shrinks spacing/type -- it does not hide anything already
+   gated by `compact` in the TSX (that's a content decision, not styling). */
+.search-screen--compact .col {
+  padding: 4px var(--pad) 12px;
+}
+
+.search-screen--compact .search-tabs { padding: 0 var(--pad); }
+.search-screen--compact .search-tab { padding: 6px 8px; font-size: var(--font-xs); }
+.search-screen--compact .search-tab:first-of-type { padding-left: 0; }
+
+.search-screen--compact .recent-chip {
+  font-size: var(--font-2xs);
+}
+
+/* Page change on the Search page: the "Results" row stops under the app bar, not behind it. */
+.search-screen:not(.search-screen--compact) .h4--row { scroll-margin-top: calc(var(--bar-h) + 8px); }
+
+.search-screen--compact .h4--row {
+  padding: 10px 0 4px;
+}
+
+.search-screen--compact .book-row {
+  padding: 8px 0;
+  gap: 8px;
+}
+
+.search-screen--compact .book-row-cover {
+  width: 30px;
+  height: 42px;
+}
+
+.search-screen--compact .book-row-title {
+  font-size: var(--font-xs);
+}
+
+.search-screen--compact .book-row-meta {
+  font-size: var(--font-2xs);
+}
+
+/* ── Work detail page ─────────────────────────────────────────
+ * One centered column built from primitives (.h2/.h3, .btn, .compact-list-row,
+ * the Library's BookCover). User spec 2026-10-12: cover, title, author and
+ * rating (gray), the reader's comment, the read buttons; then File info /
+ * Series / More from this author under one heading style. */
+.det-cta-row {
+  display: flex;
+  gap: 8px;
+}
+.det-cta-btn { flex: 1; }
+
+.det-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.det-tag-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.det-tag-link:hover { text-decoration: underline; }
+
+/* Series / More from this author / Similar: minimal .compact-list-row
+ * rows (title + one faint subtitle/views line). */
+.det-section .compact-list-row {
+  gap: 2px;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  border-radius: var(--r-sm);
+  border-bottom-color: var(--line-2);
+  background: transparent;
+  font: inherit;
+}
+.det-section .compact-list-row:hover,
+.det-section .compact-list-row.is-current { background: var(--bg-2); }
+.det-section .compact-list-row__title {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* ── BookDetailScreen redesign ───────────────────────────── */
+/* display/flex-direction/background: shared screen-shell rule,
+   design/css/1-primitives.css (moved out 2026-09-17). Nothing
+   detail-specific left at the screen-root level. */
+
+.det-body {
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+}
+
+.det-body > .col {
+  padding-top: 0;      /* the hero starts right under the header */
+  padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* size/colour from `p p--faint p--sm` on the element */
+.det-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  letter-spacing: 0.125px;
+  opacity: 0.82;
+}
+
+
+/* ── Platform text tag ── */
+.platform-tag {
+  font-size: 9px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.platform-tag-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.platform-tag-link:hover .platform-tag {
+  color: var(--ink);
+}
+
+/* ── SourceBadge — shared across library, detail, reader ── */
+.src-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-2xs);
+  font-weight: 400;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: default;
+  line-height: 1.4;
+}
+.src-badge--deleted {
+  color: var(--ink-faint);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.src-badge--blocked {
+  color: var(--ink-soft);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.src-badge--error {
+  color: var(--ink-soft);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+/* heart icon: red when active */
+.is-on--heart {
+  color: var(--heart);
+}
+
+.starred-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.starred-button__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.starred-button__outline {
+  transition:
+    opacity 0.18s var(--ease),
+    color 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.starred-button__fill {
+  position: absolute;
+  inset: 0;
+  color: var(--heart);
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transform: translateY(4px) scale(0.88);
+  transform-origin: 50% 82%;
+  transition:
+    clip-path 0.28s var(--ease),
+    opacity 0.24s var(--ease),
+    transform 0.28s var(--ease);
+}
+
+.starred-button.is-on .starred-button__outline {
+  opacity: 0;
+}
+
+.starred-button.is-on .starred-button__fill {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0) scale(1);
+}
+
+.starred-button.is-draining {
+  color: var(--ink-faint);
+}
+
+.starred-button.is-draining .starred-button__outline {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.starred-button.is-draining .starred-button__fill {
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transform: translateY(5px) scale(0.84);
+  transition-duration: 0.34s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starred-button__outline,
+  .starred-button__fill {
+    transition: none;
+  }
+}
+
+/* the reader's own comments (a list, components/CommentList.tsx), under the rating */
+.det-comments { margin-top: 10px; }
+
+/* Tags — use .tag-row + .tag primitives from 1-primitives.css */
+
+/* .det-blurb removed 2026-09-06 -- it was exactly `.p p--soft`; the
+   element carries `p p--soft det-blurb` now (det-blurb kept as a hook in
+   case a screen-specific tweak is needed later). */
+
+/* Series section head */
+.det-series-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+/* One book of a detail-page list: its row + the "..." popup (components/FeedCardMoreMenu.tsx). */
+.det-ep-row { display: flex; align-items: center; gap: 4px; }
+/* the "..." shows on row hover, keyboard focus, or while its popup is open; a touch screen has no hover, so it stays visible there */
+.det-ep-row:hover .feed-card__more,
+.det-ep-row .feed-card__more:focus-visible,
+.det-ep-row .feed-card__more[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .det-ep-row .feed-card__more { opacity: 1; } }
+.det-section .det-ep-row .compact-list-row { flex: 1; min-width: 0; width: auto; margin: 0; }
+
+/* ── Author screen ───────────────────────────────────────── */
+/* author name — clickable button */
+.author-link {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+}
+.author-link:hover { color: var(--ink); }
+
+/* .footer-line ("v0.2 · 2026" version line on the Settings tab) removed
+   2026-09-09 (user). */
+
+/* Settings tab: drop the .util-card container look -- no grey --surface
+   fill, no border/radius. Scoped so the shared .util-card primitive is
+   unaffected. */
+.settings-screen .util-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+/* The Settings page rows (SettingRow): one line per setting, opening a list of options. */
+.settings-rows { display: flex; flex-direction: column; }
+
+/* One line per setting: label left, current value and ">" right; it opens the options (SettingRow.tsx). */
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  background: none;
+  font: inherit;
+  font-size: var(--font-sm);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.settings-rows > :last-child .setting-row,
+.settings-rows > .setting-row:last-child { border-bottom: 0; }
+.setting-row__label { flex: 1 1 auto; min-width: 0; font-weight: 500; }
+.setting-row__value { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+.setting-row__chevron { flex: none; color: var(--ink-faint); }
+.setting-row:hover .setting-row__chevron { color: var(--ink); }
+.setting-row__options { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.setting-row__option { flex-shrink: 0; justify-content: space-between; }
+@media (pointer: coarse) {
+  .setting-row__option { min-height: 48px; font-size: var(--font-sm); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setting-row { transition: background-color var(--dur) var(--ease); }
+  .setting-row:active { background: var(--bg-2); }
+  .setting-row__chevron { transition: transform var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .setting-row[aria-expanded="true"] .setting-row__chevron { transform: rotate(90deg); }
+}
+
+/* Star as a star icon (StarredButton `icon`): quiet outline, filled ink when on. */
+.starred-button.starred-button--star {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  color: var(--ink-faint);
+  font-size: 0;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.starred-button.starred-button--star:hover { background: var(--surface); color: var(--ink); }
+.starred-button.starred-button--star.is-on { color: var(--ink-soft); }   /* the on-state grey of the other icon buttons, not black (user 2026-11-18) */
+/* the fill takes the button's own colour (ink; heart tint where a row sets it) and pops in a touch bigger */
+.starred-button--star .starred-button__fill {
+  color: currentColor;
+  transform: translateY(4px) scale(0.7);
+  transition:
+    clip-path 0.26s var(--ease),
+    opacity 0.2s var(--ease),
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.starred-button--star.is-on .starred-button__fill { transform: translateY(0) scale(1); }
+.starred-button--star.is-draining .starred-button__fill { transform: translateY(3px) scale(0.8); }
+
+/* ── Search page ─────────────────────────────────────────────────────────────
+   Full page: the search box (.search-field, a primitive) in the page bar, the scope chips under it in the narrow
+   column, then Recent / Tags or the results. A result is ONE line -- title, its faint subtitle, then author / count on the
+   right. The compact dropdown keeps its two-line rows. */
+/* the box lines up with the content column below it (the back button sits to its left, so the bar is padded on the right
+   by the same amount to keep the box centred on the page) */
+.search-field--page { flex: 0 1 762px; margin: 0 auto; }
+.page-bar:has(> .search-field--page) { padding-right: calc(var(--pad) + 48px); }
+@media (max-width: 767px) {
+  .search-field--page { flex: 1 1 auto; }
+  .page-bar:has(> .search-field--page) { padding-right: var(--pad); }
+}
+.search-screen:not(.search-screen--compact) .search-scope-wrap { padding-top: 4px; padding-bottom: 0; }
+.search-screen:not(.search-screen--compact) .search-tabs { padding: 0; }
+/* a tag suggestion carries how many books use it */
+.tag__count { margin-left: 6px; color: var(--ink-faint); font-weight: 400; }
+/* Tag cloud shading: data-tier 0 (few books) to 4 (most books) mixes more --ink into the chip, so it works in light and dark. */
+.tag--link[data-tier="1"] { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
+.tag--link[data-tier="2"] { background: color-mix(in srgb, var(--ink) 15%, var(--surface)); }
+.tag--link[data-tier="3"] { background: color-mix(in srgb, var(--ink) 30%, var(--surface)); color: var(--ink); }
+.tag--link[data-tier="4"] { background: color-mix(in srgb, var(--ink) 72%, var(--surface)); color: var(--bg); }
+.tag--link[data-tier="3"] .tag__count { color: var(--ink-soft); }
+.tag--link[data-tier="4"] .tag__count { color: inherit; opacity: .7; }
+.tag--link[data-tier]:hover { filter: brightness(.95); }
+/* a mouse click must never leave a ring on the search page (a keyboard user still gets the browser's :focus-visible ring) */
+.search-screen button:focus:not(:focus-visible) { outline: none; }
+
+.search-screen:not(.search-screen--compact) .book-row { padding: 9px 0; gap: 12px; }
+.search-screen:not(.search-screen--compact) .book-row-cover { width: 28px; height: 40px; }
+.search-screen:not(.search-screen--compact) .book-row-body {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.search-screen:not(.search-screen--compact) .book-row-title { flex: 0 1 auto; max-width: 62%; }
+.search-screen:not(.search-screen--compact) .book-row-subtitle {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-screen:not(.search-screen--compact) .book-row-meta { flex-shrink: 0; margin-left: auto; margin-top: 0; }
+@media (max-width: 640px) {
+  /* a phone: back to two lines, the meta under the title */
+  .search-screen:not(.search-screen--compact) .book-row-body { display: block; }
+  .search-screen:not(.search-screen--compact) .book-row-title { max-width: none; }
+  .search-screen:not(.search-screen--compact) .book-row-meta { margin-top: 2px; margin-left: 0; }
+}
+
+
+/* Settings > Queued operations exists only while a queue does: it rises in, its rows rise in as they arrive, and it fades
+   out for LEAVE_MS (QueuedOpsSection.tsx) once the last one is cleared. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes queue-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes queue-out { to { opacity: 0; transform: translateY(-4px); } }
+  .queue-section { animation: queue-in 260ms var(--ease) both; }
+  .queue-section.is-leaving { animation: queue-out 200ms var(--ease) both; }
+  .queue-row { animation: queue-in 220ms var(--ease) both; }
+}
+
+/* Source info: a long value (tags, catch copy, synopsis) wraps instead of being cut off. */
+
+/* Phone: the search box is a grey rounded container with room around it, grey also while it is focused; the back button is
+   not shown (the bottom bar goes back) and the scope words are 15px. */
+@media (max-width: 767px) {
+  .search-screen:not(.search-screen--compact) .page-bar > .icon-btn:first-child { display: none; }
+  .search-field--page { height: 44px; padding-left: 14px; }
+  .search-screen:not(.search-screen--compact) .search-field--page:focus-within { background: var(--bg-2); }
+  .search-field--page .search-field__input { font-size: var(--font-sm); }
+  .search-field--page .search-field__input::placeholder { color: var(--ink-faint); }
+  .search-screen:not(.search-screen--compact) .search-tab { font-size: 15px; padding: 10px 12px; }
+  .search-screen:not(.search-screen--compact) .search-tabs { justify-content: center; }
+  .search-screen:not(.search-screen--compact) .search-tab:first-of-type { padding-left: 12px; }
+}
+
+/* The comments on the book page: plain text (no box, no buttons); pressing them opens the comments page. */
+.det-comment-peek { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 8px 0 0; padding: 8px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.det-comment-peek__text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--font-sm); line-height: 1.5; }
+.det-comment-peek__empty { color: var(--ink-faint); font-size: var(--font-sm); }
+
+/* The comments page: bar (back / "..."), divider, who, the comments. */
+/* No picture on this page, and no app header either: it starts below the status bar, and its parts sit close (the book page's
+   20px gaps between sections are not wanted here). */
+.det-cpage .det-body > .col { padding-top: env(safe-area-inset-top, 0px); gap: 0; }
+.det-cpage .det-body > .col > .det-sec-title { margin-top: 20px; margin-bottom: 8px; }
+.det-cpage__bar { display: flex; align-items: center; justify-content: space-between; height: 48px; border-bottom: 1px solid var(--line); }
+.det-cpage__who { display: flex; align-items: center; gap: 12px; padding: 16px 0 8px; }
+.det-cpage__text { min-width: 0; }
+.det-cpage__author { font-size: var(--font-md); font-weight: 700; }
+/* the comments themselves sit on the page itself: no fill */
+.det-cpage .comment-item { background: none; }
+
+/* One look for every section heading of a book page (My comment, Highlights, Series, Similar works): a 2px grey rule above, the
+   title in --font-sm / bold, and its number as a small raised figure. */
+.det-sec-title {
+  margin: 24px 0 8px;
+  padding-top: 18px;
+  border-top: 2px solid var(--line);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+.det-sec-title sup { margin-left: 2px; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
+.det-section > .det-sec-title { margin-top: 8px; }   /* the section's own 16px sits above it */
+.det-series-head .det-sec-title { flex: 1; }
+.det-body > .col > .det-sec-title { margin-top: 4px; margin-bottom: -8px; }   /* the column's own 20px gap sits around it */
+.det-sec-title--bare { padding-top: 0; border-top: 0; }   /* the first heading under the picture needs no rule above it */
+.det-show-all { display: block; margin: 8px auto 0; padding: 8px 14px; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: var(--font-xs); font-weight: 600; cursor: pointer; }
+.det-show-all:hover { color: var(--ink); }
+
+/* Details: the synopsis, then one line of facts split by "|" (wraps when it does not fit). */
+.det-synopsis { margin: 0 0 10px; font-size: var(--font-sm); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; color: var(--ink); }
+.det-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: var(--font-xs); color: var(--ink-soft); }
+.det-facts__sep { color: var(--line); }

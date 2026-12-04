@@ -1,0 +1,64 @@
+/* The app's section header: large words in a row that scrolls sideways (components/ScrollTabs.tsx). */
+.scroll-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 var(--pad) 0 0;     /* no left padding: the first word starts on the page's own edge; room at the far end */
+  /* a soft fade toward a side that still has words to scroll to; none at the very start or end */
+  --fade-l: 28px;
+  --fade-r: 28px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+.scroll-tabs[data-edge-start="true"] { --fade-l: 0px; }
+.scroll-tabs[data-edge-end="true"] { --fade-r: 0px; }
+.scroll-tabs::-webkit-scrollbar { display: none; }
+
+.scroll-tabs__tab {
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: calc(20px - 2px * var(--shrink, 0));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+.scroll-tabs__tab.is-on { color: var(--ink); }
+
+/* the app's top bar is taller than the browser's, to carry the larger words */
+.phone--tabbed { --bar-h: 48px; }
+/* Management on a phone made its own two-row header 100px tall (admin.css); in the app its tabs are this one row */
+.phone--tabbed .adm-root--tabs { --bar-h: 48px; }
+/* the library's own kind pills are the header's tabs now */
+.phone--tabbed .lib-kind-pills { display: none; }
+
+/* a thin vertical stroke between two words, like the "|" of the reference layout */
+.scroll-tabs__sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 0.9em;
+  font-size: calc(20px - 2px * var(--shrink, 0));
+  background: var(--ink-faint);
+  opacity: 0.45;
+}
+
+/* The header's first word starts where the page content starts (the Continue banner, the rows): --pad from the screen edge.
+   The generic app header takes 8px off that for a breadcrumb button's own padding (6-platforms.css); these words have none.
+   Specific enough to win over that rule, wherever it sits in the file. The right side is free so the row scrolls to the edge. */
+.phone--tabbed .app-header:has(> .scroll-tabs) {
+  padding-left: var(--pad);
+  padding-right: 0;
+}

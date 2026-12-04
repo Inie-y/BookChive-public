@@ -1,0 +1,229 @@
+/* ============================================================
+   BookChive — Design System v4
+   Layer 0-B: Design Tokens (Light / Dark)
+   ============================================================ */
+
+:root {
+  /* ── Color Scheme / Meta ─────────────────────────────────── */
+  color-scheme: light dark;
+
+  /* ── Brand & Accent ──────────────────────────────────────── */
+  --brand:            #0066CC;
+  --brand-soft:       #F1F0EF;
+  --link:             #0066CC;
+  --accent:           #0066CC;
+  --accent-bg:        #EAF3FF;
+  --accent-focus:     #0071E3;
+  --accent-on-dark:   #2997FF;
+  --on-accent:        #FFFFFF;
+
+  /* ── Extension Local Accent (Thread Save) ───────────────── */
+  --ext-thread-bg:          #8B5E3C;
+  --ext-thread-bg-hover:    #78502F;
+  --ext-thread-bg-disabled: #D8C9BC;
+
+  /* ── Neutral Surface & Backgrounds ─────────────────────── */
+  --bg:               #FFFFFF;
+  --bg-2:             #F9F8F7;
+  --bg-card:          #FFFFFF;
+  --surface:          #F1F0EF;
+  --surface-raised:   var(--bg-card);
+
+  /* ── Dividers & Lines ────────────────────────────────────── */
+  --line:             #E8E7E5;
+  --line-2:           #EDECEB;
+
+  /* ── Typography Scale & Colors ──────────────────────────── */
+  --ink:              #1A1917;
+  --ink-soft:         #57534E;
+  --ink-faint:        #7C7873;
+
+  --font-nano:        9px;
+  --font-2xs:         11px;
+  --font-xs:          12px;
+  --font-compact:     13px;
+  --font-sm:          14px;
+  --font-icon:        16px;
+  --font-md:          17px;
+  --font-lg:          21px;
+  --font-xl:          24px;
+  --font-2xl:         28px;
+  --font-3xl:         34px;
+  --font-base:        var(--font-md);
+
+  --mono:             'SF Mono', 'Cascadia Code', monospace;
+
+  /* ── Chips & Filters ─────────────────────────────────────── */
+  --chip-hover-bg:    color-mix(in srgb, var(--ink) 7%, var(--surface));
+  --chip-selected-bg: var(--ink);
+  --chip-selected-fg: var(--bg);
+
+  /* Warm hover wash for borderless modal-footer buttons (Modal.tsx).
+     A low-alpha brown so a bare-text button visibly reacts on hover
+     without a border or a rest fill. Redefined per theme below. */
+  --btn-hover:        color-mix(in srgb, #5C4632 14%, transparent);
+
+  /* ── Reader Interior ─────────────────────────────────────── */
+  --reader-ink:          #2b2b2b;
+  --reader-ink-soft:     var(--ink-soft);
+  --reader-line:         var(--line);
+  --reader-sel:          var(--accent-bg);
+  --reader-font-size:    16px;
+  --reader-leading:      1.8;
+  --reader-tracking:     -0.02em;
+  --reader-para-gap:     1em;
+  --reader-pad:          var(--pad);
+  --reader-progress-bg:  var(--line-2);
+  --reader-progress-ink: var(--ink-faint);
+
+  /* ── Status & Tags ───────────────────────────────────────── */
+  --ok:               #22C55E;
+  --warn:             #F59E0B;
+  --danger:           #EF4444;
+  /* Danger TEXT: 75% danger + 25% ink -- contrast >= 4.5:1 on --bg and --surface in light and dark. Plain --danger
+     is only 3.8:1 on white. Used by flat destructive buttons (admin.css .adm-btn--danger, ActionBtn.css .action-btn--danger). */
+  --danger-text:      color-mix(in srgb, var(--danger) 75%, var(--ink));
+  --heart:            #E0355A;
+
+  --tag-bg:           var(--surface);
+  --tag-adult-bg:     #F5A847;
+  --tag-adult-color:  #FFEDCF;
+
+  /* ── Geometry & Layout Tokens ───────────────────────────── */
+  --pad:              16px;
+  --pad-sm:           12px;
+  --pad-xs:           8px;
+  --pad-lg:           24px;
+  --pad-side:         20px;
+
+  --r-sm:             4px;
+  --r-base:           6px;
+  --r-md:             8px;
+  --r-lg:             12px;
+  --r-pill:           999px;
+
+  --nav-h:            52px;
+  --topbar-h:         60px;
+  --bar-h:            52px;
+
+  --platform-content-max: 730px;
+  --platform-reader-max:  770px;
+  --platform-grid-min:    120px;
+
+  --adm-control-h:    34px;
+  --adm-card-pad:     16px;
+  --adm-section-gap:  12px;
+  --adm-content-max:  810px;
+
+  /* ── Elevations & Overlays ───────────────────────────────── */
+  --shadow-1:         0 1px 3px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-2:         0 4px 14px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+  --shadow-3:         0 8px 28px rgba(0,0,0,.09), 0 2px 8px rgba(0,0,0,.05);
+  --product-shadow:   var(--shadow-3);
+
+  --ov-radius:        var(--r-lg);
+  --ov-pad-x:         20px;
+  --ov-backdrop:      rgba(0, 0, 0, 0.36);
+
+  --reader-chrome-bg:     var(--bg-card);
+  --reader-chrome-line:   var(--line);
+  --reader-chrome-radius: var(--r-lg);
+
+  /* ── Motion & Animation ──────────────────────────────────── */
+  --dur:              180ms;
+  --dur-screen:       320ms;
+  --ease:             cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-snap:        cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── Layer Index (z-index) ───────────────────────────────── */
+  --z-nav:            100;
+  --z-sheet:          800;
+  --z-sheet-2:        810;
+  --z-ctx:            820;
+  --z-toast:          910;
+  --z-lightbox:       9000;
+}
+
+/* ── Explicit Light Theme Class ────────────────────────────── */
+[data-theme="light"] {
+  --accent-bg: #EAF0FF;
+}
+
+/* ── Dark Theme Overrides (Supports OS System & [data-theme]) ─ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand:            #2997FF;
+    --brand-soft:       #1B2633;
+    --link:             #2997FF;
+
+    --bg:               #141312;
+    --bg-2:             #201F1D;
+    --bg-card:          #1C1B1A;
+    --surface:          #2B2A27;
+
+    --line:             rgba(255,255,255,.10);
+    --line-2:           rgba(255,255,255,.06);
+
+    --ink:              #F5F4F2;
+    --ink-soft:         #C8C4BE;
+    --ink-faint:        #8A8681;
+
+    --accent:           #2997FF;
+    --accent-bg:        #102A44;
+    --accent-focus:     #0071E3;
+    --accent-on-dark:   #2997FF;
+
+    --ext-thread-bg:          #6E4B2C;
+    --ext-thread-bg-hover:    #7C5534;
+    --ext-thread-bg-disabled: #3D2A18;
+
+    --reader-ink:       var(--ink);
+
+    --ov-backdrop:      rgba(0, 0, 0, 0.55);
+    --btn-hover:        color-mix(in srgb, #C6A084 22%, transparent);
+    --shadow-1:         0 0 0 1px rgba(255,255,255,.08);
+    --shadow-2:         0 0 0 1px rgba(255,255,255,.12);
+    --shadow-3:         0 0 0 1px rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.4);
+
+    --tag-adult-bg:     #d4891a;
+    --tag-adult-color:  #3a2000;
+  }
+}
+
+[data-theme="dark"] {
+  --brand:            #2997FF;
+  --brand-soft:       #1B2633;
+  --link:             #2997FF;
+
+  --bg:               #141312;
+  --bg-2:             #201F1D;
+  --bg-card:          #1C1B1A;
+  --surface:          #2B2A27;
+
+  --line:             rgba(255,255,255,.10);
+  --line-2:           rgba(255,255,255,.06);
+
+  --ink:              #F5F4F2;
+  --ink-soft:         #C8C4BE;
+  --ink-faint:        #8A8681;
+
+  --accent:           #2997FF;
+  --accent-bg:        #102A44;
+  --accent-focus:     #0071E3;
+  --accent-on-dark:   #2997FF;
+
+  --ext-thread-bg:          #6E4B2C;
+  --ext-thread-bg-hover:    #7C5534;
+  --ext-thread-bg-disabled: #3D2A18;
+
+  --reader-ink:       var(--ink);
+
+  --ov-backdrop:      rgba(0, 0, 0, 0.55);
+  --btn-hover:        color-mix(in srgb, #C6A084 22%, transparent);
+  --shadow-1:         0 0 0 1px rgba(255,255,255,.08);
+  --shadow-2:         0 0 0 1px rgba(255,255,255,.12);
+  --shadow-3:         0 0 0 1px rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.4);
+
+  --tag-adult-bg:     #d4891a;
+  --tag-adult-color:  #3a2000;
+}

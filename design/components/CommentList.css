@@ -1,0 +1,114 @@
+/* ── Comment list (design/components/CommentList.tsx) ───────────
+   A series' comments, one flat .memo-box per comment. Shared by the detail page, the Notes page, the library card's "..."
+   menu and the Edit page, so it owns its own classes instead of borrowing a screen's.
+
+   The text is all you see until you point at it (2026-11-03 Notes page, 2026-11-05 every list; user: words are too
+   descriptive). A comment's pencil / trash appear while the pointer is over THAT comment or a control has keyboard focus;
+   the "add" plus appears while the pointer is over the list. They sit over the comment's top-right corner (they take no width
+   from the text) on a pill of the comment's own surface. A list with no comment holds nothing but the plus, so there is
+   nothing to hover: it stays visible, faint. Touch screens have no hover, so there everything stays, faint, and a bit larger
+   to hit. */
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.comment-item {
+  position: relative;
+  background: var(--surface);
+}
+
+.comment-item__text {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-item__actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.comment-item:hover .comment-item__actions,
+.comment-item:focus-within .comment-item__actions { opacity: 1; }
+
+.comment-item__btn,
+.comment-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.comment-item__btn:hover { background: var(--bg-2); color: var(--ink); }
+.comment-item__btn--danger:hover { color: var(--danger); }
+
+.comment-add {
+  align-self: flex-start;
+  border-radius: var(--r-md);
+  opacity: 0;
+  transition: opacity .15s ease, background-color .15s ease;
+}
+.comment-list--empty .comment-add { opacity: .6; }
+.comment-list:hover .comment-add,
+.comment-add:focus-visible { opacity: 1; }
+.comment-add:hover { background: var(--bg-2); color: var(--ink); }
+
+@media (hover: none) {
+  .comment-item__actions,
+  .comment-add { opacity: .6; }
+  .comment-item__btn,
+  .comment-add { width: 36px; height: 36px; }
+}
+
+/* the whole comment is the button (CommentList sheetActions); vertical scrolling stays the page's */
+.comment-item--press {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.comment-item--press .comment-item__text { display: block; }
+
+.comment-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comment-editor__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  resize: vertical;
+}
+
+.comment-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,0 +1,304 @@
+/*
+MOBILE-FIRST RULES (enforced):
+  1. Base styles = mobile (no @media guard)
+  2. Desktop rules = @media (min-width: 768px) { ... } ONLY
+  3. NEVER scatter desktop rules across non-@media blocks
+  4. .sheet  = dark backdrop overlay (position:fixed, inset:0, dark bg)
+             MUST NOT be used as a card/content container — use .sheet-panel
+  5. col content width is set once in 0-reset.css; never re-declare .col here
+*/
+
+/* ── Layer 1-A: App shell ─────────────────────────────────────────────── */
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  position: relative;
+}
+
+/* ── Layer 1-B: App header ────────────────────────────────────────────── */
+
+.app-header {
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 2px;
+  background: var(--bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 90;
+  transition: transform 0.22s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+
+.app-header--hidden {
+  transform: translateY(-110%);
+  pointer-events: none;
+}
+
+.app-header__spacer { flex: 1; min-width: 8px; }
+
+/* The search box in the header: a .search-field (design/css/1-primitives.css), full row by default,
+   a 300px box next to the breadcrumb on desktop (6-platforms.css). */
+.app-header__search { flex: 1 1 auto; width: 100%; }
+
+/* Show a subtle divider and elevation when the header is scrolled */
+.app-header.app-header--scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* ── Layer 1-C: App shell body ────────────────────────────────────────── */
+
+.app-shell {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* .app-header is now position:fixed (stays put while the page scrolls), so
+   it no longer reserves its own space in the flow the way sticky/static did
+   -- compensate here. Scoped with `~` (not a plain rule) so this padding
+   only applies when .app-header actually renders as a preceding sibling:
+   reader screens and the full-page search screen (design/screens/panels/
+   index.tsx's `!compact` PageBar) render neither .app-header nor this
+   sibling, and already handle their own top offset independently. */
+.app-header ~ .app-shell {
+  padding-top: var(--bar-h);
+}
+
+/* ── Layer 1-D: Breadcrumb navigation ─────────────────────────────────── */
+
+/* ── Layer 1-E: Main content area ─────────────────────────────────────── */
+
+.app-breadcrumb {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+
+.app-breadcrumb__root {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.app-breadcrumb__root-btn,
+.app-breadcrumb__segment {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.app-breadcrumb__root-btn:hover,
+.app-breadcrumb__segment:hover {
+  color: var(--ink);
+}
+
+/* .is-active only appears when .app-breadcrumb__segment doubles as a tab
+   switcher (Management's 운영/수집/책/통합/설정 row) -- a pure ancestor-path
+   trail never marks a "current" segment. That tab-switcher usage is owned
+   by admin.css (.adm-tab-nav), not here, per this project's CSS-boundary
+   rule: screen-specific styling stays in the screen's own stylesheet. */
+
+/* Separate hit target from the root label -- clicking the label navigates
+   straight to the root screen, clicking this chevron opens the root-switch
+   dropdown. Kept visually joined to the label button (no gap) so together
+   they still read as one "[ 📁 Library ▾ ]" pill. */
+.app-breadcrumb__root-toggle {
+  height: 32px;
+  width: 22px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.app-breadcrumb__root-toggle:hover {
+  color: var(--ink);
+}
+
+.app-breadcrumb__root-label,
+.app-breadcrumb__segment {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A long title ends in "…": text-overflow does nothing on a flex box, so the segment is a block. */
+.app-breadcrumb__segment {
+  display: block;
+  line-height: 32px;
+  text-align: left;
+}
+
+.app-breadcrumb__chevron {
+  flex: 0 0 auto;
+  transform: rotate(90deg);
+  transition: transform var(--dur) var(--ease);
+}
+
+.app-breadcrumb__chevron.is-open {
+  transform: rotate(-90deg);
+}
+
+.app-breadcrumb__sep {
+  color: var(--ink-faint);
+  font-size: var(--font-sm);
+}
+
+/* Always mounted now (AppNav.tsx no longer conditionally renders this on
+   `open`) so both the open AND close get an actual transition -- an
+   unmount-on-close gave the close no time to animate at all, which was
+   part of why the dropdown read as "disappears too fast" (the other part,
+   the mouse-leave close DELAY itself, lives in AppNav.tsx's
+   HOVER_CLOSE_DELAY_MS). pointer-events gates interactivity while closed
+   so the invisible menu can't intercept clicks or grab focus. */
+.app-breadcrumb__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 220px;
+  padding: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--ink) 22%, transparent);
+  z-index: var(--z-nav);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.app-breadcrumb__menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-breadcrumb__menu {
+    transition: opacity var(--dur) linear;
+    transform: none;
+  }
+}
+
+.app-breadcrumb__menu-item {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.app-breadcrumb__menu-item:hover,
+.app-breadcrumb__menu-item.is-active {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-scroll {
+  flex: 1;
+  outline: none;
+}
+
+/* ── Layer 1-F0: Search/add toggle panel ──────────────────────────────── *
+ * Rough framework pass -- docked directly under the (fixed) header, toggled
+ * open/closed. Fixed like the header, so it is on screen however far the page
+ * is scrolled. Bounded height + its own scroll so a long result list stays small. */
+.nav-toggle-panel {
+  position: fixed;
+  top: calc(var(--bar-h) + 4px);
+  right: 12px;
+  /* One width for every state: the old panel was 380px with nothing typed and 560px with results, so it jumped wider
+     the moment the first result arrived. It is content-sized in height (the dropdown asks for 5 results) up to a bound. */
+  width: min(440px, calc(100% - 24px));
+  max-height: min(72dvh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--ink) 24%, transparent);
+  z-index: var(--z-nav);
+  transform-origin: top right;
+  animation: nav-toggle-panel-slide 0.18s var(--ease);
+}
+
+@keyframes nav-toggle-panel-slide {
+  from { transform: translateY(-4px) scale(0.98); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-panel { animation: none; }
+}
+
+/* ── Layer 1-F: Library layout ────────────────────────────────────────── */
+
+.lib-body {
+  flex: 1;
+  display: flex;
+  position: relative;
+}
+
+/* ── Layer 1-G: Reader layout ─────────────────────────────────────────── */
+
+.reader-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+
+/* Desktop TOC: fixed right sidebar (not overlay) */
+.toc-panel--desktop {
+  position: relative;
+  width: 260px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.toc-panel--desktop .toc-panel__inner {
+  height: 100%;
+}
+
+/* Mobile TOC: overlay from right */
+.reader-body--toc .col-scroll { flex: 1; min-width: 0; }

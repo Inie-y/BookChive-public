@@ -1,0 +1,106 @@
+/* ============================================================
+   Layer: Author screen
+   ============================================================ */
+
+/* Moved out of design/screens/panels/panels.css + design/screens/library/
+   library.css 2026-09-13 (CSS regression boundary cleanup) -- AuthorScreen.tsx
+   is its own screen and had no dedicated CSS file of its own, in violation
+   of Anti-Spaghetti Rule 9 (new screen styles belong in that screen's own
+   file). The component itself (design/components/AuthorScreen.tsx) hasn't
+   moved; only its CSS did. */
+
+/* display/flex-direction/background: shared screen-shell rule,
+   design/css/1-primitives.css (moved out 2026-09-17). Nothing
+   author-specific left at the screen-root level. */
+
+.author-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px var(--pad-side) 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.author-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author-hero-name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.author-hero-count {
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+/* size/colour from `p p--faint p--sm` on the element */
+.author-hero-handle {
+  margin-top: 2px;
+}
+
+/* "작품 목록" heading + "..." overflow toggle (holds "선택"), replacing the
+ * old PageBar back-row's select button (2026-09-04). */
+.author-works-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 4px;
+}
+
+.author-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.author-tabs::-webkit-scrollbar { display: none; }
+
+.author-tab {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-size: var(--font-sm);
+  font-weight: 400;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.12s var(--ease), border-color 0.12s var(--ease);
+}
+
+.author-tab.is-on {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+.author-tab-count {
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 1px 6px;
+}
+
+/* border/radius/background now live on the shared .select-bar base
+   (design/css/4-overlays.css) -- only the sticky positioning is unique
+   to this screen. */
+.author-select-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 12px;
+  box-shadow: none;
+}

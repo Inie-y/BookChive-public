@@ -1,0 +1,178 @@
+/* ============================================================
+   Layer 5: Screens — Detail, Author, Notes, Search, Add, Settings, Series
+
+   OWNS:   CSS for all secondary screens listed above
+   DO NOT: define shared primitives (→ 1-primitives.css)
+           define reader-specific CSS (→ 3-reader.css)
+           define overlay/sheet CSS (→ 4-overlays.css)
+           define library-list CSS (→ 2-library.css)
+   ============================================================ */
+
+/* ── Screen shells ─────────────────────────────────────────
+   display/flex-direction/background moved to the shared screen-shell
+   rule in 1-primitives.css 2026-09-17 (identical across every screen).
+   Nothing screen-specific left here for these four. */
+
+
+/* ── Shared: muted micro text ────────────────────────────── */
+
+.muted-tiny {
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── Shared: chip rows ───────────────────────────────────── */
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.chip-row::-webkit-scrollbar { display: none; }
+
+.chip-row--wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: var(--font-xs);
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.recent-chip:hover, .recent-chip:active {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Recent-search list -- one search term per line (see design/screens/panels/
+   index.tsx's Recent section) instead of a horizontal scrolling chip row.
+   .recent-chip is reused as the row itself rather than a pill: this rule
+   overrides its pill-specific properties (border/bg/fixed-height/nowrap) so
+   each becomes a full-width, left-aligned list row. */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-list .recent-chip {
+  display: flex;
+  width: 100%;
+  height: auto;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  white-space: normal;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.recent-list .recent-chip:last-child { border-bottom: none; }
+
+/* One recent term per row: the term (opens the search) and a small remove button; the row carries the hairline. */
+.recent-row { display: flex; align-items: center; border-bottom: 1px solid var(--line-2); }
+.recent-row:last-child { border-bottom: none; }
+.recent-row .recent-chip { flex: 1; min-width: 0; border-bottom: none; }
+.recent-remove {
+  flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 2px;
+  border: 0; border-radius: var(--r-md); background: transparent; color: var(--ink-faint); cursor: pointer;
+}
+.recent-remove:hover, .recent-remove:focus-visible { background: var(--surface); color: var(--ink); }
+.recent-head-actions { display: inline-flex; align-items: center; gap: 12px; }
+.recent-clear {
+  padding: 0; border: 0; background: transparent; color: var(--ink-faint); font: inherit; font-size: var(--font-xs); cursor: pointer;
+}
+.recent-clear:hover, .recent-clear:focus-visible { color: var(--ink); }
+.recent-list .recent-chip:hover, .recent-list .recent-chip:active {
+  background: var(--surface);
+}
+
+/* ── Shared: empty state ─────────────────────────────────── */
+
+.empty-note {
+  font-size: var(--font-sm);
+  color: var(--ink-faint);
+  padding: 32px 0;
+  text-align: center;
+}
+
+/* ── Shared: util card (white card with rows) ────────────── */
+
+.util-section {
+  margin-bottom: 8px;
+}
+
+/* The one resting-content-container recipe (design decision 2026-09-04,
+ * "shadow = floating, never resting" -- Notion's model; see
+ * DESIGN-primitives.md "Content cards & elevation").
+ * Flat --surface tint (NOT --bg-card: in light mode --bg and --bg-card are
+ * both #FFFFFF, so a shadowless white card on a white page separates only
+ * by its hairline and a dense stacked list fuses). --surface reads as a
+ * container in both themes with zero shadow. No box-shadow here or on any
+ * screen's card -- only genuinely-floating elements (menus --shadow-2,
+ * modals --shadow-3) get one. .note-card / .adm-card migrate onto this. */
+.util-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* ── Login gate ──────────────────────────────────────────── */
+
+.login-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 320px;
+  padding: 2rem 1.5rem;
+}
+
+.login-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-bottom: 1.5rem;
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-btn:hover { background: var(--ink-soft); }

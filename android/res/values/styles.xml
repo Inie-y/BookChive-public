@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:statusBarColor">#ffffff</item>
+    <item name="android:navigationBarColor">#ffffff</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:colorAccent">#0066cc</item>
+  </style>
+  <!-- nothing but the dialog shows: the app the link was shared from stays visible behind it -->
+  <style name="ShareTheme" parent="@android:style/Theme.Translucent.NoTitleBar" />
+  <style name="ShareDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+    <item name="android:colorAccent">#0066cc</item>
+  </style>
+</resources>

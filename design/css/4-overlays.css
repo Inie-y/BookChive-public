@@ -1,0 +1,1022 @@
+/* ============================================================
+   Layer 4: Overlays, sheets, toasts, audio bar
+   ============================================================ */
+
+/* ── Sheet backdrop ─────────────────────────────────────── */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  background: var(--ov-backdrop);
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: flex-end;
+  animation: sheet-fade-in 0.2s var(--ease);
+}
+
+@keyframes sheet-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The card that slides up */
+.sheet-card {
+  width: 100%;
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
+  border-radius: var(--ov-radius) var(--ov-radius) 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sheet-slide-up 0.26s var(--ease);
+  overflow-y: auto;
+}
+
+@keyframes sheet-slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.sheet-card--confirm  { max-height: 52dvh; }
+
+/* Drag handle */
+.sheet-grip {
+  width: 36px;
+  height: 4px;
+  background: var(--line-2);
+  border-radius: var(--r-sm);
+  margin: 14px auto 0;
+  flex-shrink: 0;
+}
+
+/* Header row */
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 20px 10px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.sheet-title {
+  font-size: var(--font-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+/* size/colour from .p p--soft p--sm (1-primitives.css) */
+.sheet-sub {
+  margin-top: 2px;
+}
+
+/* Scrollable body */
+.sheet-card .sheet-toc,
+.sheet-card .sheet-recent {
+  flex-shrink: 0;
+}
+
+.confirm-sheet {
+  align-items: flex-end;
+}
+
+.confirm-sheet__body {
+  padding: 18px 20px 8px;
+}
+
+.confirm-sheet__eyebrow {
+  color: var(--danger);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.confirm-sheet__message {
+  color: var(--ink);
+  font-size: var(--font-md);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* size/colour from .p p--soft (1-primitives.css) */
+.confirm-sheet__detail {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+
+.confirm-sheet__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 20px max(18px, env(safe-area-inset-bottom));
+}
+
+
+/* ── Modal — shared centered dialog ─────────────────────────────
+   design/components/Modal.tsx. Portal + scrim + centered card,
+   Esc / backdrop close. Replaces four hand-rolled shells:
+   .col-modal* (collection), .series-modal* (series), .adm-merge-
+   inbox-* (merge inbox), .adm-modal* (danger confirm). Monochrome:
+   no accent fill; one filled action per dialog; borderless footer
+   buttons (scoped here so the app-wide .btn is untouched). */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;                 /* over sheets (800) / ctx popovers (820), under toast (910) */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ov-backdrop);
+  overflow-y: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+.modal-card--sm   { max-width: 340px; }
+.modal-card--md   { max-width: 420px; }
+.modal-card--tall { max-width: 500px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-card { animation: modal-in 140ms var(--ease); }
+}
+@keyframes modal-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 14px 12px 14px 18px;
+  border-bottom: 1px solid var(--line-2);
+}
+.modal-title {
+  font-size: var(--font-icon);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.modal-x {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.modal-x:hover { background: var(--bg-2); color: var(--ink); }
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  flex: 1 1 auto;
+  min-height: 0;      /* so a tall body scrolls instead of overflowing the card */
+  overflow-y: auto;
+}
+.modal-body--flush { padding: 0; }
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line-2);
+}
+.modal-foot--split { justify-content: space-between; }
+
+/* Footer buttons: the global .btn look, only tighter. */
+.modal-foot .btn {
+  height: auto;
+  padding: 8px 14px;
+}
+
+
+/* .tts-status-hint removed 2026-09-06 -- use `p p--faint p--sm` directly */
+
+/* ── TOC sheet ───────────────────────────────────────────── */
+
+.sheet-recent {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-recent-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  color: var(--ink-soft);
+  text-align: left;
+  width: 100%;
+}
+
+.sheet-recent-row:hover { background: var(--bg-2); }
+.sheet-recent-title { font-weight: 600; color: var(--ink); }
+.sheet-recent-preview { display: block; font-size: var(--font-2xs); color: var(--ink-faint); margin-top: 1px; }
+
+.sheet-toc {
+  padding: 8px 16px 32px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.toc-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sheet-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  color: var(--ink-soft);
+}
+
+.sheet-row:hover { color: var(--ink); }
+.sheet-row.is-cur { color: var(--ink); font-weight: 600; background: var(--surface); }
+.sheet-row.is-read { color: var(--ink-soft); }
+
+.chapter-num {
+  color: var(--ink-faint);
+  font-size: var(--font-xs);
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.chapter-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter-read {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.toc-del-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  color: var(--ink-faint);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.toc-del-btn:hover { background: var(--danger); color: var(--on-accent); }
+
+/* ── Fix-text sheet (reuses .sheet/.sheet-card shell) ────────────────── */
+
+.fix-sheet__original {
+  margin: 4px 20px 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  color: var(--ink-soft);
+  font-size: var(--font-sm);
+  text-decoration: line-through;
+}
+
+.fix-sheet__input {
+  display: block;
+  width: calc(100% - 40px);
+  margin: 0 20px 14px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  resize: vertical;
+}
+
+.fix-sheet__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 20px 20px;
+}
+
+/* ── Simple text toast ───────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--font-sm);
+  font-weight: 400;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  /* safety net behind shortToast(): whatever text arrives can never run off a phone screen */
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 900;
+  pointer-events: none;
+  animation: toast-in 0.2s var(--ease);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ── SyncToast — error / degraded notification ─────────── */
+
+.sync-toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 12px 14px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  z-index: 910;
+  animation: sync-toast-in 0.22s var(--ease);
+  overflow: hidden;
+}
+
+.sync-toast--dismissible {
+  cursor: pointer;
+}
+
+@keyframes sync-toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.sync-toast__icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sync-toast--error .sync-toast__icon {
+  background: var(--danger);
+  color: var(--on-accent);
+  font-size: var(--font-xs);
+  font-weight: 700;
+}
+
+.sync-toast__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sync-toast__label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.sync-toast__sub {
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* The in-toast <progress> bar was removed 2026-09-04 — the .bc-spinner in
+   .sync-toast__icon is the only progress affordance now (the pct it showed
+   was fake staged 0.05/0.15/0.45/0.85, never real). */
+
+/* ── Long operation chip ──────────────────────────────────── */
+
+.longop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 260px;
+  pointer-events: none;
+}
+
+/* .longop-chip-spinner / -body / -bar / -bar-fill / -pct were removed
+   2026-09-04 — the chip is now [.bc-spinner--sm] [label] [+N]. Its pct was
+   the same fake staged value the sync toast used. */
+
+.longop-chip-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.longop-chip-more {
+  font-size: var(--font-2xs);
+  font-weight: 700;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+/* Desktop: keep centered, adjust bottom offset (no nav-h) */
+@media (min-width: 768px) {
+  .sync-toast {
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .toast {
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* .sync-spinner + @keyframes spin moved to css/1-primitives.css as the
+   shared .bc-spinner primitive (2026-09-04). Loading spinners app-wide —
+   SyncToast, LongOpChip, first-home-load — are that one class now. */
+
+/* ── Audio mini-player bar ───────────────────────────────── */
+
+.audio-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 440px);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--reader-chrome-radius);
+  background: var(--reader-chrome-bg);
+  border: 1px solid var(--reader-chrome-line);
+  box-shadow: var(--product-shadow);
+}
+
+[data-theme="dark"] .audio-bar { border-color: var(--line); }
+
+/* Phone / app: the read-aloud bar sits flush on the bottom edge, full width, no floating gap (user, 2026-12-03). */
+@media (max-width: 767px) {
+  .audio-bar {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* what is being read: the whole line opens the settings under the controls */
+.audio-bar__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.audio-bar__grip {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.audio-bar__what {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  min-width: 0;
+}
+.audio-bar__title, .audio-bar__author {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.audio-bar__title { font-size: var(--font-sm); font-weight: 600; color: var(--ink); }
+.audio-bar__author { font-size: var(--font-xs); color: var(--ink-faint); }
+
+.audio-bar__controls { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.audio-bar__step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.audio-bar__step:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.audio-bar__play {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  transition: transform 0.12s var(--ease);
+}
+.audio-bar__play:active { transform: scale(0.94); }
+.audio-bar__play.is-loading { animation: audio-wait 1.1s ease-in-out infinite; }
+.audio-bar__step:disabled { opacity: 0.4; }
+@keyframes audio-wait { 50% { opacity: 0.45; } }
+
+.audio-bar__note { font-size: var(--font-xs); color: var(--ink-soft); text-align: center; }
+
+.audio-bar__more { display: flex; flex-direction: column; padding-top: 6px; border-top: 1px solid var(--line); }
+.audio-bar__speed { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 4px; }
+.audio-bar__label { font-size: var(--font-xs); color: var(--ink-soft); }
+.audio-bar__speed-value { min-width: 36px; font-size: var(--font-xs); color: var(--ink-soft); text-align: right; }
+
+.audio-bar__progress { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.audio-bar__time { min-width: 32px; font-size: var(--font-2xs); color: var(--ink-faint); text-align: center; }
+
+/* A hairline track and a small dot, filled up to --fill; the pressed area stays tall. */
+.thin-slider { flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0; appearance: none; background: none; cursor: pointer; }
+.thin-slider::-webkit-slider-runnable-track {
+  height: 2px; border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) var(--fill, 0%), color-mix(in srgb, var(--ink) 16%, transparent) var(--fill, 0%));
+}
+.thin-slider::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--ink); }
+.thin-slider::-moz-range-track { height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.thin-slider::-moz-range-progress { height: 2px; background: var(--ink); }
+.thin-slider::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); }
+.audio-bar__more .setting-row { padding-inline: 4px; }
+.audio-bar__stop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.audio-bar__stop:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* ── Text extracted from a picture ───────────────────────── */
+.ocr-sheet__body { display: flex; flex-direction: column; gap: 12px; padding: 0 20px 4px; min-height: 0; }
+.ocr-sheet__body .setting-row { padding-inline: 0; }
+.ocr-sheet__status { padding: 20px 0; font-size: var(--font-sm); color: var(--ink-soft); text-align: center; }
+.ocr-sheet__text { width: 100%; height: 42dvh; padding: 12px; resize: none; line-height: 1.6; }
+.ocr-sheet__body > .btn { min-height: 44px; justify-content: center; background: var(--ink); color: var(--bg); }
+
+.reader-menu__rating { display: flex; justify-content: center; padding: 4px 10px 8px; }
+
+/* The reader's "..." menu: wider, finger-sized rows, delete set apart. */
+.popover--menu.reader-menu { min-width: 220px; padding: 6px; }
+.reader-menu .dropdown__item { min-height: 44px; gap: 12px; padding: 0 10px; border-radius: var(--r-md); }
+.reader-menu .dropdown__item--danger { position: relative; margin-top: 9px; }
+.reader-menu .dropdown__item--danger::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 4px;
+  right: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── Select / delete bar ─────────────────────────────────── */
+
+/* Card look (border/radius/tinted bg) folded in from the two callers'
+   screen files 2026-09-17 -- .author-select-bar and .library-select-bar
+   each redeclared the identical three lines; only 2 usages of .select-bar
+   exist in the whole codebase (verified via grep), so there was no other
+   caller relying on the old flat --bg-2 + border-bottom look this replaces. */
+.select-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px var(--pad);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
+  flex-shrink: 0;
+}
+
+.select-bar__count {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+}
+
+/* ── is-on state for icon buttons ───────────────────────── */
+
+.icon-btn.is-on {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.icon-btn.is-on--heart {
+  color: var(--heart);
+}
+
+/* ── Trash sheet ─────────────────────────────────────────── */
+
+.sheet-card--trash { max-height: 72dvh; background: var(--bg); }   /* solid: the settings page behind it showed through */
+
+/* Header: the title and a one-line subtitle on the left, an icon close button on the right (it was the letter "x"). */
+.sheet-head--trash { align-items: center; padding-top: 6px; padding-bottom: 12px; }
+.sheet-head--trash .sheet-sub { font-size: var(--font-xs); }
+
+.trash-sheet-empty {
+  padding: 40px 20px 48px;
+  color: var(--ink-faint);
+  font-size: var(--font-sm);
+  text-align: center;
+}
+
+.trash-sheet-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+/* One row per book: the title and its quiet meta line, "Restore" as a small soft button. */
+.trash-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+}
+.trash-item + .trash-item { border-top: 1px solid var(--line-2); }
+
+.trash-item__info { flex: 1; min-width: 0; }
+
+.trash-item__name {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trash-item__meta {
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trash-item__restore {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+@media (hover: hover) { .trash-item__restore:hover:not(:disabled) { background: var(--line); } }
+.trash-item__restore:active:not(:disabled) { background: var(--line); }
+.trash-item__restore:disabled { opacity: 0.5; cursor: default; }
+
+.trash-sheet-footer {
+  padding: 8px 20px 18px;
+  flex-shrink: 0;
+}
+
+/* "Empty trash": a soft red button, not a loose red word. */
+.trash-sheet-purge {
+  width: 100%;
+  height: 40px;
+  border: none;
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg));
+  color: var(--danger);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: var(--r-md);
+  transition: background 0.15s;
+}
+@media (hover: hover) { .trash-sheet-purge:hover { background: color-mix(in srgb, var(--danger) 14%, var(--bg)); } }
+.trash-sheet-purge:active { background: color-mix(in srgb, var(--danger) 14%, var(--bg)); }
+
+.trash-purge-confirm { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+
+.trash-purge-confirm__text {
+  flex: 1;
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+}
+
+.trash-purge-confirm__yes {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--danger);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.trash-purge-confirm__yes:disabled { opacity: 0.5; cursor: default; }
+
+.trash-purge-confirm__no {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) { .trash-purge-confirm__no:hover { background: var(--line); } }
+
+/* The .merge-sheet / .merge-card* / .merge-btn* block was deleted 2026-09-06
+   with design/components/MergeSuggestions.tsx (the Library home-screen merge
+   sheet). The Admin merge tab uses .adm-merge-* in MergePanel.css. */
+
+/* ── Image lightbox (shared) ──────────────────────────────────
+   Consolidated 2026-09-17: reader.css's .img-lightbox-* (single image/
+   video, no nav -- design/reader-media.tsx) and notes.css's
+   .note-lightbox-* (same shell, plus prev/next + counter for a
+   multi-image gallery -- design/screens/notes/index.tsx) were the same
+   component with slightly different values. Merged onto notes' concrete
+   values (user decision) -- darker backdrop, larger top/bottom padding,
+   40px close button -- EXCEPT z-index: notes' `var(--z-overlay, 900)`
+   referenced a token that doesn't exist anywhere in 0-tokens.css, so it
+   was silently falling back to the literal 900, which sits BELOW
+   --z-toast (910, used by reader's .sel-panel/.resume-banner) -- kept
+   reader's correct --z-lightbox (9000, 0-tokens.css) instead of
+   propagating that latent bug. Reader's fade-in animation was dropped
+   to match notes' instant-open exactly, per the merge. .img-lightbox-nav/
+   --prev/--next/-counter are only rendered by the notes gallery case;
+   reader's single-image usage simply never mounts them. */
+.img-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lightbox);
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 16px 48px;
+  cursor: zoom-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.img-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  cursor: default;
+  box-shadow: none;
+}
+
+.img-lightbox-close {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: var(--font-md);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.img-lightbox-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+.img-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background var(--dur) var(--ease);
+}
+
+.img-lightbox-nav:hover { background: rgba(255, 255, 255, 0.24); }
+
+.img-lightbox-nav--prev { left: 12px; }
+.img-lightbox-nav--next { right: 12px; }
+
+.img-lightbox-counter {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--font-xs);
+  color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+/* ── Popover (shared, DESKTOP) ───────────────────────────────────────────
+   An anchored, non-modal content panel that drops below its trigger. No
+   scrim, no focus trap -- the page behind stays live; light-dismiss on
+   outside-click / Esc (design/components/Popover.tsx). This replaces inline
+   `{expanded && <div>}` disclosures (the ▼ pattern) that reflow the page.
+   For the SAME content on a phone use <BottomSheet> -- the two swap by
+   `useIsDesktop()` at the call site. `.popover--menu` (below) is the
+   narrow menu-list variant; bare `.popover` is arbitrary panel content. */
+
+.popover-anchor {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: var(--z-ctx);
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  max-height: min(60vh, 320px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+
+.popover--end   { right: 0; }
+.popover--start { left: 0; }
+/* No room below the trigger (a scroll box / the window ends first): open upward, or slid up by --pop-shift (Popover.tsx). */
+.popover--up { top: auto; bottom: calc(100% + 6px); }
+.popover { transform: translateY(var(--pop-shift, 0px)); }
+
+/* `variant="menu"` -- a narrow, auto-width shell for a `.dropdown__item`
+   list (bg-card, --line border, 4px pad, min-width 152). Every menu in the
+   app now opens through <Popover>; the hand-rolled `.dropdown-wrap` +
+   outside-click `useEffect` pattern it replaced is fully retired as of
+   2026-09-10 (its `.dropdown-wrap` / `.dropdown` container rules were
+   deleted here; only `.dropdown__item*` below remains, styling the list). */
+.popover--menu {
+  width: max-content;
+  min-width: 152px;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 4px;
+  background: var(--bg-card);
+  border-color: var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popover { animation: popover-in 140ms var(--ease); }
+}
+@keyframes popover-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* <BottomSheet>: the compact, small-content sheet -- vs the reader's
+   full-height settings / confirm sheets, which use <Sheet> + .sheet-card
+   directly. Same .sheet overlay + grip, shorter card. */
+.sheet-card--panel { max-height: 72dvh; }
+/* a list opened from inside a <Modal> (z 900) */
+.sheet.sheet--over-modal { z-index: 905; }
+
+/* ── Menu list items (inside .popover--menu) ─────────────── */
+/* Notion-style: r-sm items, surface hover, weight 400. The old
+   `.dropdown-wrap` anchor + `.dropdown` container that these used to live
+   in were removed 2026-09-10 (every menu is a <Popover> now). */
+
+.dropdown__item {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--font-sm);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+
+.dropdown__item:hover,
+.dropdown__item:active {
+  background: var(--surface);
+}
+
+.dropdown__item svg {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+
+
+.dropdown__item.is-on {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--surface);
+}
+
+/* For items with trailing icon (e.g. checkmark) — text left, icon right */
+.dropdown__item--check {
+  justify-content: space-between;
+}
+
+.dropdown__item--danger {
+  color: var(--danger);
+}
+.dropdown__item--danger svg {
+  color: var(--danger);
+}
+.dropdown__item--danger:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+/* Phone: a modal's fields and footer buttons are finger-sized, and its text fields use 16px text (iOS Safari zooms the
+   page in on focus when the text is smaller). Affects every modal: Library "Group as series", the Management series
+   dialogs, the admin plan / confirm dialogs. */
+@media (max-width: 767px) {
+  .modal-card .field-input,
+  .modal-card .field-select { min-height: 44px; font-size: 16px; }
+  .modal-foot .btn { min-height: 44px; }
+}

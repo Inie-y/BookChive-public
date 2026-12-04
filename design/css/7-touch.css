@@ -1,0 +1,127 @@
+/* ============================================================
+   Layer 7: the phone / app look (loaded last).
+   One sheet for every menu and dialog, switches for two-value settings, and a finger-sized target for everything pressed.
+   ============================================================ */
+
+/* ── Sheets: solid (the page behind showed through), one header, one kind of row ── */
+.sheet-card { background: var(--bg-card); }
+.sheet-card--panel { overflow: hidden; }
+.sheet-card--panel > [role="dialog"] { display: flex; flex-direction: column; min-height: 0; }
+.sheet-head--panel { align-items: center; padding: 4px 8px 4px 20px; }
+.sheet-head--panel .icon-btn { min-width: 44px; min-height: 44px; }
+.sheet-panel__body { min-height: 0; overflow-y: auto; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+.popover-sheet { display: flex; flex-direction: column; }
+.sheet-card--panel .note-sheet,
+.sheet-card--panel .setting-row__options { padding: 0; }
+.sheet-card--panel .dropdown__item,
+.sheet-card--panel .feed-card__episode-row {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 0;
+  font-size: var(--font-sm);
+}
+.sheet-card--panel .feed-card__episode-row { align-items: center; padding-block: 8px; }
+.sheet-card--panel .feed-card__episode-title { font-size: var(--font-sm); font-weight: 400; }
+.sheet-card--panel .note-sheet .dropdown__item { min-height: 44px; font-size: var(--font-sm); }
+.sheet-card--panel .feed-card__episode-panel { padding: 0; overflow: visible; }
+.sheet-card--panel .feed-card__episode-list { gap: 0; margin: 0; }
+.sheet-card--panel .feed-card__episode-status { padding: 0 20px; }
+.sheet-card--panel .feed-card__action-line--rating { min-height: 44px; padding: 4px 16px; }
+.read-foot__pos--open { pointer-events: auto; min-width: 56px; height: 44px; border: 0; background: none; cursor: pointer; font-family: inherit; }
+/* Contents / series lists: finger-sized rows, a long title ends in an ellipsis inside the sheet. */
+.sheet-toc .toc-item-row, .sheet-toc .sheet-row { min-width: 0; max-width: 100%; }
+.sheet-toc .sheet-row { min-height: 44px; }
+.sheet-toc .chapter-label { display: block; min-width: 0; }
+.sheet-head .sheet-title { font-size: var(--font-sm); }
+.sheet-card--panel .dropdown__label { padding: 12px 20px 4px; font-size: var(--font-xs); }
+
+/* ── Dialogs come up from the bottom on a phone, like the sheets ── */
+@media (max-width: 767px) {
+  .modal-overlay { place-items: end stretch; padding: 0; }
+  .modal-card,
+  .modal-card--sm, .modal-card--md, .modal-card--tall {
+    max-width: none;
+    max-height: 92dvh;
+    border-width: 1px 0 0;
+    border-radius: var(--ov-radius) var(--ov-radius) 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: sheet-slide-up 0.26s var(--ease);
+  }
+}
+
+.setting-row__inline { max-height: 240px; display: flex; flex-direction: column; overflow-y: auto; background: var(--surface); }
+.setting-row__inline .setting-row__option { min-height: 44px; padding: 0 16px; }
+
+/* ── Fingers: 44px to press (40 in the dense tag cloud), text no smaller than 12px ── */
+@media (pointer: coarse) {
+  .filter-pill, .lib-filter-btn, .search-tab { min-width: 44px; min-height: 44px; }
+  .app-breadcrumb__root-btn, .app-breadcrumb__menu-item, .app-breadcrumb__segment { min-height: 44px; }
+  /* wider to press, without moving the arrow away from its word */
+  .app-breadcrumb__root-toggle { min-width: 44px; min-height: 44px; margin-left: -10px; }
+  .modal-x, .comment-item__btn { min-width: 44px; min-height: 44px; }
+  .read-foot .action-btn { width: 44px; height: 44px; }
+  .search-screen .tag--link { min-height: 40px; padding-inline: 12px; font-size: var(--font-sm); }
+  .search-tags-more, .trash-item__restore, .note-chapter__title { min-height: 44px; }
+  .search-field { min-height: 44px; }
+  .setting-row { min-height: 48px; }
+  .tag, .tag__count, .search-tags-hint, .sys-row__note, .note-chapter__meta, .series-card__author,
+  .adm-dup-chip, .adm-dup-id, .adm-dup-userdata, .adm-dup-row__label, .adm-dup-side__tag { font-size: 12px; }
+}
+/* ── No hover on a finger: what a mouse finds by pointing is simply there ──
+   (Every :hover rule is limited to pointing devices by scripts/hover-gate.mjs: on a phone a tap used to leave the hover
+   state behind, and a control shown only on hover could not be seen at all.) */
+@media (hover: none) {
+  .feed-card__more { opacity: 1; }
+  /* a list card and a thread row have no "...": holding them opens the menu (hooks/useHoldForMenu.ts) */
+  .feed-card .feed-card__actions .feed-card__more,
+  .feed-card .thread-row__more .feed-card__more { display: none; }
+  .feed-card .thread-row .thread-row__open { padding-right: 0; }
+  .feed-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* the pressed state answers the finger instead */
+  button:active:not(:disabled), a:active, [role="button"]:active, [role="menuitem"]:active { opacity: 0.6; }
+}
+@media (pointer: coarse) {
+  /* small words that are links: the same look, a finger-sized area around them */
+  .feed-card__author, .reader-author-name, .platform-tag-link { position: relative; }
+  .feed-card__author::after, .reader-author-name::after { content: ""; position: absolute; inset: -12px -4px; }
+  .platform-tag-link::after { content: ""; position: absolute; inset: -14px -12px; }
+  .search-field__input { align-self: stretch; min-height: 42px; }
+  .star-slot { width: 40px; height: 40px; }
+  .starred-button { min-width: 44px; min-height: 44px; }
+}
+
+/* Import on a phone and in the app: the link field alone. Nothing can be dragged there, the app opens no file picker, and
+   a file sent from the phone does not reach the PC (user 2026-12-01). A box with no link field keeps its file row. */
+@media (hover: none) {
+  .adm-import-box:has(.adm-crawl-form) .adm-dropzone { display: none; }
+}
+
+/* ── Quiet backgrounds: an icon button is 44px to press, its fill (hover, pressed, selected) is drawn 6px inside ── */
+.icon-btn { border: 6px solid transparent; border-radius: calc(var(--r-md) + 6px); background-clip: padding-box; padding-inline: 6px; }
+.icon-btn:hover, .icon-btn:active, .icon-btn.is-on { background-clip: padding-box; }
+.icon-btn--sm { border-width: 4px; border-radius: calc(var(--r-md) + 4px); }
+
+/* ── Management: the import button is a small outlined button, not filled blocks ── */
+.adm-root .adm-body .adm-crawl-form .adm-btn {
+  position: relative;
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+.adm-root .adm-body .adm-crawl-form .adm-btn:hover:not(:disabled) { background: var(--chip-hover-bg); color: var(--ink); }
+.adm-root .adm-body .adm-crawl-form .adm-btn::after { content: ""; position: absolute; inset: -6px 0; }
+/* outlined buttons are told apart by their outlines: no "|" between them (components/ActionBtn.css) */
+.adm-root .adm-body .adm-crawl-form .adm-btn::before { content: none; }
+
+/* ── Offline: a line saying so, and the books whose text is not on this device dimmed (data/offline.ts) ── */
+.offline-bar {
+  position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);
+  padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg-card);
+  font-size: var(--font-xs); color: var(--ink-soft); text-align: center; pointer-events: none;
+}
+.is-unsaved { opacity: 0.4; }

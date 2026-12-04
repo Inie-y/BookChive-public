@@ -1,0 +1,1405 @@
+/* ============================================================
+   Layer 3: Reader — Article & Thread
+   ============================================================ */
+
+/* ── Shared: screen shell ─────────────────────────────────── */
+/* display/flex-direction/background: shared .screen rule,
+   design/css/1-primitives.css (moved out 2026-09-17). min-height +
+   position are the only bits genuinely reader-specific. */
+.reader-screen {
+  min-height: 100dvh;
+  position: relative;
+}
+
+/* Reading surfaces use the same app background, including overscroll bounce. */
+.reader-screen .reader-body,
+.reader-screen .col-scroll {
+  background: var(--bg);
+}
+
+.reader-screen .reader-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+
+/* Reader-specific column sizing (base col defined in 1-primitives.css) */
+.reader-pref-scroll:focus { outline: none; }
+
+.reader-screen .reader-pref-scroll .col {
+  padding-left: var(--reader-pad, var(--pad-lg));
+  padding-right: var(--reader-pad, var(--pad-lg));
+  padding-top: calc(var(--bar-h) + 36px);
+  padding-bottom: 128px;
+}
+
+.reader-screen .col,
+.reader-screen .col--narrow {
+  max-width: min(770px, 100%);
+}
+
+.reader-body--toc {
+  display: flex;
+  flex-direction: row;
+}
+
+.reader-body--toc .reader-pref-scroll {
+  flex: 1;
+  min-width: 0;
+}
+
+.reader-body--toc .reader-pref-scroll .col {
+  max-width: min(770px, 100%);
+}
+
+/* .toc-panel__inner/__head/__list: see the "TOC side panel" section below --
+   this used to be a second, partially-conflicting copy of the same 3
+   classes (found + merged 2026-09-17, invisible to lint:css:dup since
+   that only compares across files, not within one). */
+
+.reader-mode-page .reader-pref-scroll {
+  display: block;
+  overflow-x: auto;
+  overflow-y: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.reader-mode-page .reader-pref-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.reader-mode-page .reader-pref-scroll .col {
+  height: 100%;
+  max-width: none;
+    column-width: min(720px, calc(100vw - (var(--reader-pad, var(--pad-lg)) * 2)));
+}
+
+.reader-mode-scroll .reader-pref-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.reader-screen .col {
+  padding-top: calc(var(--bar-h) + 12px);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Article: chapter meta + title + tags ─────────────────── */
+
+.read-meta {
+  font-size: var(--font-xs);
+  color: var(--reader-ink-soft);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-bottom: 12px;
+}
+
+.read-title {
+  margin: 0 0 18px;
+  font-family: 'Geist', 'Inter', 'Pretendard', system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", sans-serif;
+  font-size: var(--font-3xl);
+  line-height: 1.18;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--reader-ink);
+  /* Break at spaces, not inside a Korean word, and even out the lines. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* A thread's title is the whole opening tweet, and the thread body repeats it right below: a smaller heading, cut at two lines
+   with "..." (user 2026-11-20). */
+.read-title.read-title--thread {
+  margin-bottom: 14px;
+  font-size: var(--font-lg);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ── Article body ─────────────────────────────────────────── */
+
+.read-body {
+  font-size: var(--reader-font-size);
+  line-height: var(--reader-leading);
+  color: var(--reader-ink);
+  letter-spacing: var(--reader-tracking);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.read-body .reader-text {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Paragraphs */
+.reader-para {
+  margin: 0 0 var(--reader-para-gap);
+  text-align: left;
+  text-wrap: pretty;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+/* English-heavy paragraph (design/reader-utils.tsx::isEnglishHeavyParagraph,
+   applied in BodyText.tsx) -- protects English words/URLs from the
+   character-based breaking above. No `lang` attribute is set on the
+   element, so `hyphens: auto` is a harmless no-op until/unless that's
+   added; word-break/overflow-wrap alone already prevent mid-word breaks. */
+.reader-para--en-heavy {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.reader-para--align-left { text-align: left; }
+.reader-para--align-center { text-align: center; }
+.reader-para--align-right { text-align: right; }
+
+.reader-text--justify .reader-para:not(.reader-para--align-left):not(.reader-para--align-center):not(.reader-para--align-right) {
+  text-align: justify;
+  text-justify: inter-character;
+}
+
+.reader-text--justify .reader-para:not(.reader-para--align-left):not(.reader-para--align-center):not(.reader-para--align-right):has(a) {
+  text-align: left;
+}
+
+.reader-para-gap { height: 0.8em; }
+
+.reader-hr {
+  border: none;
+  border-top: 1px solid var(--reader-line);
+  width: 56px;
+  margin: 30px auto;
+}
+
+.reader-hr--dashed {
+  border-top-style: dashed;
+  width: 100%;
+  opacity: 0.4;
+}
+
+.reader-locked {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.78em;
+  margin: 1.4em 0;
+  user-select: none;
+}
+
+.reader-comment {
+  border: 1px solid var(--reader-line, #ddd);
+  border-radius: var(--r-md);
+  padding: 10px 14px 8px;
+  margin: 6px 0;
+  font-size: 0.9em;
+}
+.reader-comment-header {
+  font-size: 0.82em;
+  color: var(--ink-faint);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--reader-line, #eee);
+}
+.reader-comment .reader-para {
+  margin: 2px 0;
+}
+
+.reader-box {
+  margin: 22px 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--reader-line, #ddd);
+  font-style: italic;
+}
+
+.reader-callout {
+  margin: 22px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--reader-line, #ddd);
+  border-radius: var(--r-md);
+}
+
+.reader-box > :last-child,
+.reader-callout > :last-child,
+.reader-pullquote > :last-child {
+  margin-bottom: 0;
+}
+
+.reader-pullquote {
+  position: relative;
+  margin: 30px auto;
+  padding: 34px 8px 4px;
+  max-width: 82%;
+  text-align: center;
+  font-style: italic;
+}
+
+.reader-pullquote::before {
+  content: '\201C';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: Georgia, Times, serif;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--ink-faint, #999);
+  pointer-events: none;
+}
+
+.reader-pullquote .reader-para {
+  text-align: center;
+}
+
+/* ── Format-based paragraph rhythm (devlogs/TODO.md [Feature] reader
+   typography) ─────────────────────────────────────────────────────────
+   Consecutive blocks of the SAME format tighten (read as one visual
+   group); a format change keeps each type's own already-generous default
+   margin (22-30px for box/callout/pullquote, set above) as the transition
+   cue, so no separate "wide" value is needed there. Every rule below
+   targets BOTH sides of the pair (:has(+ X) for the earlier sibling's
+   bottom margin, `+ X` for the later sibling's top margin) since adjacent
+   margins collapse to their max, not their sum -- overriding only one
+   side would leave the untouched side's original (larger) margin in
+   effect and the tightening would silently do nothing. */
+
+.reader-box:has(+ .reader-box)           { margin-bottom: 8px; }
+.reader-box + .reader-box                { margin-top: 8px; }
+.reader-callout:has(+ .reader-callout)   { margin-bottom: 8px; }
+.reader-callout + .reader-callout        { margin-top: 8px; }
+.reader-pullquote:has(+ .reader-pullquote) { margin-bottom: 12px; }
+.reader-pullquote + .reader-pullquote      { margin-top: 12px; }
+
+.reader-para--dialogue:has(+ .reader-para--dialogue) {
+  margin-bottom: 0.2em;
+}
+
+.reader-para--dialogue:has(+ .reader-para:not(.reader-para--dialogue)),
+.reader-para:not(.reader-para--dialogue):has(+ .reader-para--dialogue) {
+  margin-bottom: calc(var(--reader-para-gap) * 3);
+}
+
+.reader-para[class="reader-para"]:has(+ .reader-para[class="reader-para"]) {
+  margin-bottom: calc(var(--reader-para-gap) * 3);
+}
+
+/* ── Tight lists and comments (data/paragraphKind.ts; reading setting, on by default) ──
+   Lines that belong together sit close: list items, a comment's name over its text, replies, chat lines, quoted lines.
+   A single empty line between two of them is closed up too. Both the article (.reader-para) and the thread
+   (.tweet-para) lines carry the para-* classes. */
+:root[data-compact-spacing="on"] :is(
+  .para-author,
+  .para-bullet:has(+ .para-bullet),
+  .para-quote:has(+ .para-quote),
+  .para-comment:has(+ .para-comment),
+  :has(+ .para-reply),
+  .para-chat:has(+ .para-chat),
+  .para-chat:has(+ :is(.reader-para-gap, .tweet-gap) + .para-chat),
+  .para-reply:has(+ :is(.reader-para-gap, .tweet-gap) + .para-reply),
+  .para-bullet:has(+ :is(.reader-para-gap, .tweet-gap) + .para-bullet),
+  .para-quote:has(+ :is(.reader-para-gap, .tweet-gap) + .para-quote)
+):is(.reader-para, .tweet-para) { margin-bottom: 0.2em; }
+
+/* the next comment's name: a little air, far less than between paragraphs of prose */
+:root[data-compact-spacing="on"] :is(.reader-para, .tweet-para):not(.para-author):has(+ .para-author) {
+  margin-bottom: 0.8em;
+}
+
+:root[data-compact-spacing="on"] :is(.para-bullet + :is(.reader-para-gap, .tweet-gap):has(+ .para-bullet),
+  .para-quote + :is(.reader-para-gap, .tweet-gap):has(+ .para-quote),
+  .para-author + :is(.reader-para-gap, .tweet-gap),
+  .para-chat + :is(.reader-para-gap, .tweet-gap):has(+ .para-chat),
+  :is(.reader-para-gap, .tweet-gap):has(+ .para-reply)) { height: 0; }
+
+/* comment threads are often split by rules, and cards (posts shown as callouts) follow one another */
+:root[data-compact-spacing="on"] :is(.para-comment, .para-reply) + .reader-hr:has(+ :is(.para-comment, .para-author)) {
+  margin: 10px auto;
+}
+:root[data-compact-spacing="on"] :is(.para-comment, .para-reply):has(+ .reader-hr) { margin-bottom: 0.2em; }
+:root[data-compact-spacing="on"] .reader-callout:has(+ .reader-callout) { margin-bottom: 6px; }
+:root[data-compact-spacing="on"] .reader-callout + .reader-callout { margin-top: 6px; }
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout):has(+ :is(.reader-box, .reader-callout)) { margin-bottom: 6px; }
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout) + :is(.reader-box, .reader-callout) { margin-top: 6px; }
+/* inside a box or a card every line belongs to it: no prose-sized gaps between them */
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout, .reader-comment) .reader-para { margin-bottom: 0.2em; }
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout, .reader-comment) .reader-para:last-child { margin-bottom: 0; }
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout, .reader-comment) .reader-para-gap { height: 0.2em; }
+:root[data-compact-spacing="on"] :is(.reader-box, .reader-callout, .reader-comment) .reader-hr { margin: 8px auto; }
+
+/* Spoiler */
+.reader-spoiler {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  margin: 14px 0;
+  overflow: hidden;
+}
+
+.reader-spoiler-title {
+  padding: 10px 14px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-soft);
+  background: var(--bg-2);
+  list-style: none;
+}
+
+/* Chat bubbles */
+.reader-bubble {
+  display: flex;
+  margin: 6px 0;
+}
+
+.reader-bubble:has(+ :not(.reader-bubble)) {
+  margin-bottom: calc(var(--reader-para-gap) * 3);
+}
+:not(.reader-bubble) + .reader-bubble {
+  margin-top: calc(var(--reader-para-gap) * 3);
+}
+
+.reader-bubble--left  { justify-content: flex-start; }
+.reader-bubble--right { justify-content: flex-end; }
+
+.reader-bubble-text {
+  max-width: 72%;
+  padding: 11px 18px;
+  border-radius: 18px;
+  font-size: 0.92em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.reader-bubble--left .reader-bubble-text {
+  background: var(--surface);
+  color: var(--reader-ink);
+  border-bottom-left-radius: 4px;
+}
+
+.reader-bubble--right .reader-bubble-text {
+  background: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* .reader-link's own `color: var(--link)` (0-reset.css) always wins over
+   the bubble's inherited white text -- and --link/--accent are literally
+   the same color, so a link inside a right-side (accent-colored) bubble
+   rendered fully invisible (identical to its own background). */
+.reader-bubble--right .reader-link {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.6);
+}
+
+.reader-image {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  border-radius: var(--r-lg);
+  border-radius: calc(sign(100lvw - 100%) * var(--r-lg));
+  display: block;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+
+.reader-img-box {
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 520px;
+  margin: 8px auto;
+  text-align: center;
+}
+
+.reader-img-box img,
+.reader-img-box video {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Long-press target: no OS image menu / selection while holding. */
+.reader-img-pressable {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* An image saved as a highlight. */
+.reader-img-box.is-saved,
+.reader-gallery-cell.is-saved,
+.tweet-gallery-cell.is-saved,
+video.is-saved,
+img.tweet-img.is-saved,
+img.thread-media.is-saved,
+img.reader-image.is-saved {
+  outline: 3px solid rgba(255, 214, 10, 0.7);
+  outline-offset: -3px;
+  border-radius: var(--r-sm);
+}
+
+.reader-image.is-pending,
+.reader-gallery-img.is-pending,
+.tweet-img.is-pending,
+.thread-media.is-pending {
+  min-height: min(62vh, 520px);
+  width: 100%;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--surface) 88%, transparent),
+      color-mix(in srgb, var(--line) 55%, transparent),
+      color-mix(in srgb, var(--surface) 88%, transparent));
+  background-size: 220% 100%;
+  animation: reader-image-pending 1.4s ease-in-out infinite;
+}
+
+.reader-image.is-loaded,
+.reader-gallery-img.is-loaded,
+.tweet-img.is-loaded,
+.thread-media.is-loaded {
+  min-height: 0;
+  animation: none;
+}
+
+@keyframes reader-image-pending {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.reader-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 520px;
+}
+
+.reader-gallery--many { grid-template-columns: 1fr; }
+
+.reader-gallery-cell {
+  position: relative;
+}
+
+.reader-gallery-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  cursor: zoom-in;
+}
+
+.reader-image--strip {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+  border-radius: calc(sign(100lvw - 100%) * var(--r-lg));
+  margin: 0;
+  display: block;
+}
+.reader-text--strip .reader-img-box {
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+/* Strip: nothing separates one picture from the next (blank lines, gallery gutters, corners). */
+.reader-text--strip .reader-para-gap { display: none; }
+.reader-text--strip .reader-gallery { gap: 0; }
+.reader-text--strip .reader-gallery-img,
+.reader-text--strip .reader-image { border-radius: 0; }
+
+/* a link card sits on the flat .memo-box; only the space around it is its own */
+.reader-text .memo-box { margin: 0 0 var(--reader-para-gap); }
+
+.reader-visual .col {
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .reader-visual .col {
+    max-width: 680px;
+    padding-left: var(--reader-pad, var(--pad-lg));
+    padding-right: var(--reader-pad, var(--pad-lg));
+    padding-top: 20px;
+  }
+}
+
+
+/* Read aloud, drawn like a highlighter pen (user, 2026-12-03: a changed font colour is hard to notice): the paragraph under a
+   pale wash, the sentence marked in yellow, the word under the voice in a stronger orange-yellow (data/spokenSpot.ts).
+   Plain rgba, not theme variables: the same pen reads on a light page and on a dark one. */
+::highlight(tts-sentence) { background-color: rgba(255, 224, 70, 0.5); }
+::highlight(tts-word) { background-color: #ffb300; color: #1a1a1a; }
+
+.audio-para-active {
+  background: rgba(255, 224, 70, 0.14);
+  border-radius: var(--r-md);
+  padding: 2px 6px;
+  margin: 0 -6px;
+}
+
+.reader-search-jump-flash {
+  animation: reader-search-jump-flash 2s ease-out;
+  border-radius: var(--r-md);
+}
+@keyframes reader-search-jump-flash {
+  0%, 65% { background: var(--reader-sel); }
+  100% { background: transparent; }
+}
+
+/* ── Tweet cards (thread mode inside article reader) ────────── */
+
+.thread-feed { display: flex; flex-direction: column; }
+
+/* One tweet = one block of the column, told apart from the next by a straight hairline as wide as the text
+   (no card, no tint, no rounded rule). */
+.tweet-card {
+  position: relative;
+  display: block;
+  padding: 20px 0 22px;
+}
+.tweet-card + .tweet-card { border-top: 1px solid var(--line); }
+.tweet-card:first-child { padding-top: 12px; }
+
+/* A tweet's text reads exactly like the article reader's paragraphs (user 2026-11-20): the same paragraph gap, line spacing,
+   letter spacing and line breaking (inherited from .read-body, the thread no longer overrides them). */
+.tweet-para {
+  margin: 0 0 var(--reader-para-gap);
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.tweet-img {
+  width: calc(100% - 10px);
+  max-width: calc(100% - 10px);
+  height: auto;
+  border-radius: var(--r-lg);
+  margin: 10px auto;
+  display: block;
+}
+
+.tweet-box {
+  margin: 10px 0;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--font-md);
+}
+
+.tweet-callout {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  font-size: var(--font-md);
+}
+
+.tweet-pullquote {
+  margin: 14px auto;
+  padding: 6px 8px 2px;
+  max-width: 85%;
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: var(--font-md);
+}
+
+/* Per-tweet numbered divider */
+.tweet-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-height: 24px;
+}
+
+.tweet-divider__num {
+  font-size: var(--font-xs);
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.tweet-divider__date {
+  font-weight: 400;
+  color: var(--ink-faint);
+  letter-spacing: 0;
+}
+
+/* "..." toggle lives at the right edge of the number row (inside a
+   <Popover>'s .popover-anchor) and stays invisible until the tweet is
+   hovered / active. */
+.tweet-card-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.tweet-card-more-btn:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+.tweet-card:hover .tweet-card-more-btn,
+.tweet-card-more-btn[aria-expanded="true"],
+.tweet-card-more-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tweet-card-more-btn { opacity: 1; }
+}
+
+/* Author works section -- end-of-work "more from this author". Rows are
+ * the library list's own <FeedCard>/.feed-card in read-only mode
+ * (design/reader-author-works.tsx; 2026-09-09, was .compact-list-row
+ * 2026-09-04..09). This wrapper only adds the top divider + gutter-free
+ * spacing -- .feed-card brings its own grid + row dividers. */
+.reader-author-works {
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+/* ── TOC side panel ───────────────────────────────────────── */
+
+.toc-panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 280px;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+/* Merged with the stray duplicate that used to sit near the top of this
+   file (2026-09-17) -- font-size/border-bottom/letter-spacing etc. below
+   were live from that copy too; this is the exact union, not a redesign. */
+.toc-panel__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 18px 18px 24px;
+}
+
+.toc-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.toc-panel__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.toc-item {
+  display: flex;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+}
+
+.toc-item:hover { color: var(--ink); }
+.toc-item.is-on  { background: var(--bg-2); color: var(--ink); font-weight: 600; }
+
+.toc-item .toc-num {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  width: 22px;
+  font-size: var(--font-xs);
+}
+
+
+/* ── Reader footer nav ───────────────────────────────────────────────────
+   Black & white minimal, matching the rest of the app's own token-based
+   ink/bg/line palette instead of --accent (user request, 2026-08-27: the
+   old single pill container in a thin light-blue tone -- var(--accent) --
+   didn't match the current clean black & white design; also dropped the
+   "01 / 12" total-count display for just the current chapter number, per
+   the reference mockup the user supplied). No longer one continuous pill
+   -- 3 separate chip buttons (Prev / number / Next), each with its own
+   background, so the number chip can be filled solid while Prev/Next stay
+   outlined. */
+.read-foot {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 34;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  /* The same card as the reader's floating panel (SelPanel.css); its buttons are ActionBtn. */
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  pointer-events: auto;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+}
+
+.read-foot--hidden {
+  transform: translate(-50%, calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Square buttons, so the hover fill is a square. */
+.read-foot .action-btn { width: 36px; padding: 0; }
+
+/* Current chapter number: plain quiet text (a filled black square was too heavy). */
+.read-foot__pos {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 4px;
+  color: var(--ink-faint);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Thread loading state -- element carries `p p--faint`. line-height:inherit
+   keeps the pre-.p behaviour (follows the .read-body reader line-height). */
+.thread-loading {
+  padding: 32px 20px;
+  text-align: center;
+  line-height: inherit;
+}
+
+/* ── Source status banners ───────────────────────────────── */
+
+.source-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 20px;
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+.source-status-banner--deleted {
+  background: var(--bg-2);
+  color: var(--ink-soft);
+}
+
+.source-status-banner--blocked {
+  background: var(--bg-2);
+  color: var(--ink-soft);
+}
+
+.source-status-banner--unreachable {
+  background: var(--bg-2);
+  color: var(--ink-soft);
+  border-left: 3px solid var(--warn);
+}
+
+.source-status-banner--needs-confirm {
+  background: var(--bg-2);
+  color: var(--ink-soft);
+  border-left: 3px solid var(--danger);
+}
+
+.source-status-banner--unchanged {
+  background: var(--bg-2);
+  color: var(--ink-faint);
+}
+
+.source-status-icon { flex-shrink: 0; font-size: var(--font-md); }
+
+.source-status-recrawl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 12px;
+}
+
+/* .source-status-recrawl__msg rule removed 2026-10-01 -- the span now
+   carries `p p--faint p--sm` (fully covered). */
+
+/* ReaderEditorBar (.reb, ~250 lines) removed 2026-09-18 -- the component
+   itself, ReaderEditorBar.tsx, was deleted 2026-08-25 (`710d1eb`, "chore:
+   delete dead ReaderEditorBar + unused icons": superseded by
+   ChapterEditorPanel.tsx, admin's book editor). Confirmed zero `.reb`/
+   `ReaderEditorBar` references in any design/ .tsx or .ts file before
+   removing the CSS -- it was the one piece of that cleanup left behind. */
+
+/* ── Editable book meta in header ────────────────────────── */
+.read-meta-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: var(--r-md, 8px);
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg, #fff));
+}
+
+.read-meta-edit__label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  color: var(--ink-faint);
+  letter-spacing: 0.03em;
+  margin-top: 4px;
+}
+.read-meta-edit__label:first-child { margin-top: 0; }
+
+.read-meta-edit__input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm, 6px);
+  background: var(--bg, #fff);
+  color: var(--ink);
+  font-size: var(--font-sm, 14px);
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.12s;
+}
+.read-meta-edit__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.read-meta-edit__input--title {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+/* .adult-toggle / .editor-tool* moved to admin/components/BookPanel.css
+   2026-09-17 -- both are ChapterEditorPanel.tsx-only (admin's book editor,
+   BookEditPage.tsx), zero reader usage; were misplaced here, a module-
+   boundary violation (Anti-Spaghetti Rule 9). Grepped every .tsx usage to
+   confirm before moving -- do not assume, verify. */
+
+/* .edit-actions removed 2026-09-18 -- dead since `56f4b7a` ("feat: wire
+   BookEditPage into BookDetailScreen", 2026-08-24) retired
+   BookDetailScreen's own inline quick-edit form; the CSS was never
+   cleaned up. Confirmed via `git log -p -S"edit-actions" -- '*.tsx'` --
+   zero .tsx usage since. */
+
+/* icon-btn / icon-btn--sm — compact icon buttons (reader settings, note, fix sheets) */
+/* Shared compact icon buttons live in 1-primitives.css. */
+
+/* ── Reader-context warm theme ──────────────────────────────── */
+
+.reader-screen .read-body .reader-para,
+.reader-screen .read-body .reader-text { color: var(--reader-ink); }
+
+.reader-screen .tag {
+  color: var(--reader-ink-soft);
+  background: var(--surface);
+}
+
+
+/* ── Dark / no-flash guard — slow images never flash white ─── */
+
+.reader-image,
+.reader-img-box img,
+.reader-img-box video,
+.tweet-img {
+  background: var(--surface);
+}
+
+[data-theme="dark"] .reader-image,
+[data-theme="dark"] .reader-img-box img,
+[data-theme="dark"] .tweet-img {
+  background: var(--bg-2);
+}
+
+/* ── Thread: missing media + layout classes ──────────────────
+   These were never written to CSS. All class names match TSX exactly.
+   ──────────────────────────────────────────────────────────── */
+
+/* ── Resume banner ───────────────────────────────────────────── */
+
+.resume-banner {
+  position: fixed;
+  bottom: 72px; /* above bottom nav */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-pill);
+  padding: 10px 14px;
+  font-size: var(--font-sm);
+  box-shadow: none;
+  z-index: var(--z-toast, 900);
+  max-width: calc(100vw - 32px);
+  animation: resume-in 0.25s var(--ease-snap, ease) both;
+}
+@keyframes resume-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.resume-banner__msg {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.88;
+}
+.resume-banner__btn {
+  flex-shrink: 0;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  padding: 5px 12px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.resume-banner__btn:hover { background: rgba(255,255,255,0.15); }
+
+/* ── Saved highlight marks ──────────────────────────────────── */
+
+/* One highlight colour, no picker (user decision 2026-10-12). Legacy stored
+   records that say color:"navy" render in this colour too. */
+.reader-mark {
+  background: rgba(255, 214, 10, 0.38);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.reader-mark:hover { filter: brightness(0.88); }
+
+/* A highlight with a memo shows ONE small speech-bubble icon after it on EVERY screen, so which highlights have a note is
+   visible without pointing at them (user 2026-11-18, option D of the comparison). The memo rides on every <mark> of the
+   highlight (`data-note`); screens/reader/shared/noteMarkers.ts sets `data-note-marker` on the last one only. A mouse also gets
+   the memo in a card on hover (HighlightNoteHover.tsx); a tap opens the note popup. The icon is a mask painted in the reader's
+   SOFT text colour (the tone of the other icon buttons, not the near-black body ink: it tired the eyes), so it follows the
+   light / dark / sepia themes. */
+.reader-mark[data-note-marker]::after {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  background: var(--reader-ink-soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9.5L5 21.2V17H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9.5L5 21.2V17H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  position: relative;
+  top: -0.3em;                          /* raised by offset, not vertical-align: a raised box would grow the line it sits on */
+}
+
+.reader-note-card {
+  position: fixed;
+  left: var(--note-left, 0);
+  top: var(--note-top, 0);
+  z-index: var(--z-toast);
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: 40vh;
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-2);
+  color: var(--ink-soft);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;                 /* never takes the click that opens the note popup */
+}
+
+/* Notes > Open in reader: the saved passage pulses for a moment so the eye finds it after the jump
+   (class added / removed by screens/reader/shared/useFocusHighlight.ts). */
+.reader-mark--focus {
+  animation: reader-mark-focus 2.4s ease-out;
+}
+
+@keyframes reader-mark-focus {
+  0%, 35% { background: rgba(255, 170, 0, 0.85); box-shadow: 0 0 0 3px rgba(255, 170, 0, 0.45); }
+  100%    { background: rgba(255, 214, 10, 0.38); box-shadow: 0 0 0 0 rgba(255, 170, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-mark--focus { animation: none; background: rgba(255, 170, 0, 0.7); }
+}
+
+/* .img-lightbox-* moved to the shared "Image lightbox" section in
+   design/css/4-overlays.css 2026-09-17 -- merged with notes.css's
+   .note-lightbox-* (same component, was duplicated with slightly
+   different values across the two screens). */
+
+.quote-tweet {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.quote-tweet__who { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--font-xs); color: var(--ink-faint); }
+.quote-tweet__who strong { color: var(--ink); }
+.quote-tweet__text { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote-tweet__link { display: inline-block; margin-top: 8px; font-size: var(--font-xs); color: var(--ink-faint); }
+.quote-tweet__link--below { display: block; width: fit-content; }
+
+.tweet-gallery {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tweet-gallery-1,
+.tweet-gallery-many { grid-template-columns: 1fr; }
+.tweet-gallery-2,
+.tweet-gallery-3,
+.tweet-gallery-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.tweet-gallery-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.tweet-gallery-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Column view, and a long run of pictures: shown full-height, no crop ─── */
+.thread-view-column .tweet-gallery-2,
+.thread-view-column .tweet-gallery-3,
+.thread-view-column .tweet-gallery-4 {
+  grid-template-columns: 1fr;
+}
+.thread-view-column .tweet-gallery-cell,
+.tweet-gallery-many .tweet-gallery-cell {
+  aspect-ratio: unset;
+  overflow: visible;
+  background: none;
+}
+.thread-view-column .tweet-gallery-cell img,
+.tweet-gallery-many .tweet-gallery-cell img {
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--r-lg);
+}
+
+.reader-head-page {
+  color: var(--ink-soft);
+  margin-left: 6px;
+}
+
+/* .reader-menu* removed — use shared .dropdown / .dropdown__item (4-overlays.css) */
+
+.reader-author-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 8px;
+}
+
+/* Avatar/name are real buttons now (design/screens/reader/article/ArticleHeaderMeta.tsx,
+ * thread/ThreadReader.tsx, 2026-09-04) -- padding/text-align reset explicitly,
+ * same defensive pattern as .feed-card__author (library.css), since the
+ * global `button` reset in 0-reset.css doesn't cover those. */
+.reader-author-avatar-btn {
+  padding: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.reader-author-name {
+  display: block;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--font-sm);
+}
+
+/* .reader-author-bio carries `p p--soft`; only the delta from .p stays here. */
+.reader-author-bio {
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+
+.tweet-gif-inline {
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  border-radius: var(--r-lg);
+  margin-top: 8px;
+}
+
+.tweet-gap {
+  height: 0.8em;          /* = .reader-para-gap */
+}
+
+/* ── Adult badge ──────────────────────────────────────────── */
+
+/* Shared adult badge lives in 1-primitives.css. */
+
+/* ── Preview mode ─────────────────────────────────────────── */
+
+.reader-text--preview {
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+  border-left: 3px solid var(--line);
+  padding-left: 12px;
+}
+
+
+/* ── Inline hyperlinks ────────────────────────────────────── */
+
+.reader-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  /* keep-all (not break-all) so a URL doesn't fracture character-by-
+     character now that the surrounding .reader-para default is break-all
+     (was the reverse before: this override existed to let a long URL
+     break at all against a keep-all parent). overflow-wrap still forces a
+     break as a last resort if the URL alone is wider than the container. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  transition: opacity 0.12s;
+}
+.reader-link:hover  { opacity: 0.72; }
+.reader-link:active { opacity: 0.45; }
+.reader-link--yt { color: #c00; }
+.reader-link--soundcloud { color: #f26a21; }
+
+.reader-inline-color--muted,
+.reader-inline-color--gray {
+  color: var(--ink-faint);
+}
+
+/* ── YouTube thumbnail card ───────────────────────────────── */
+
+.yt-card {
+  display: block;
+  margin: 0.75em 0;
+}
+
+.yt-card iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border: 0;
+}
+
+.soundcloud-card {
+  display: block;
+  margin: 0.75em 0;
+}
+
+.soundcloud-card iframe {
+  width: 100%;
+  height: 166px;
+  display: block;
+  border: 0;
+}
+
+/* ── Article header: Postype-style layout ─────────────────── */
+
+.read-status-row {
+  margin: 20px 0 6px;
+}
+.read-status-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  font-size: var(--font-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 0 8px;
+}
+.read-subtitle {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+  margin: 2px 0 14px;
+  letter-spacing: 0.01em;
+}
+.reader-author-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.reader-author-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+}
+.reader-meta-sep {
+  color: var(--ink-faint);
+  font-size: 0.65rem;
+}
+.read-divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 16px 0 12px;
+}
+
+/* ── Chapter char count (next to chapter title in ToC) ──── */
+.reader-char-count {
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+}
+
+/* ── Error states ─────────────────────────────────────────── */
+.thread-media {
+  width: 100%;
+  border-radius: var(--r-md);
+  display: block;
+}
+
+.thread-broken,
+.tweet-video-err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: var(--font-sm);
+  color: var(--ink-faint);
+  background: var(--surface);
+  border-radius: var(--r-md);
+}
+
+/* ── Reader image: desktop vs mobile sizing ─────────────────────────────── */
+
+/* Desktop: add side breathing room so images don't fill the full column */
+@media (min-width: 768px) {
+  .reader-img-box {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  /* strip/visual mode images stay edge-to-edge */
+  .reader-image--strip,
+  .reader-text--strip .reader-img-box {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* ── Font category variants (per-paragraph, from Postype ql-font-* classes) */
+/* Priority: user global font setting > per-paragraph font_category > default */
+
+.reader-para--font-serif {
+  font-family: Georgia, "Noto Serif KR", "KoPub Batang", Batang, serif;
+}
+.reader-para--font-sans-serif {
+  font-family: 'Geist', 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+.reader-para--font-monospace {
+  font-family: "JetBrains Mono", "Fira Code", "D2Coding", Consolas, monospace;
+  font-size: 0.92em;
+}
+.reader-para--font-display {
+  font-family: Georgia, "Noto Serif KR", "KoPub Batang", Batang, serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Mobile: images break out of col padding and fill screen width */
+@media (max-width: 767px) {
+  .reader-img-box {
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: calc(-1 * var(--pad-lg));
+    margin-right: calc(-1 * var(--pad-lg));
+    padding: 0;
+  }
+  .reader-img-box .reader-image {
+    width: 100%;
+    max-width: 100%;
+    /* border-radius no longer set here -- .reader-image's own
+       sign(100lvw - 100%) calc self-zeroes once this rule makes the image
+       exactly viewport-wide (see the base .reader-image rule above). */
+  }
+  /* strip mode already handles its own edge-to-edge layout */
+  .reader-text--strip .reader-img-box {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* The small "Auto-translated to Korean" line of a chapter translated at crawl time. */
+.tr-note {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+}
+.tr-note a,
+.tr-note__toggle { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tr-note a:hover,
+.tr-note__toggle:hover { color: var(--accent); }
+.tr-note__toggle { font: inherit; padding: 6px 0; }

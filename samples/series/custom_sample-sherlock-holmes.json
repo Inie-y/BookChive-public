@@ -1,0 +1,26 @@
+{
+  "id": "custom:sample-sherlock-holmes",
+  "title": "The Adventures of Sherlock Holmes",
+  "author": "Arthur Conan Doyle",
+  "platform": "custom",
+  "aliases": [],
+  "variants": [],
+  "sources": [
+    {
+      "file_id": "manual_0cc6d490474b83ed",
+      "published_at": "",
+      "platform": "custom"
+    },
+    {
+      "file_id": "manual_c6995ac5f28641e1",
+      "published_at": "",
+      "platform": "custom"
+    },
+    {
+      "file_id": "manual_003d325b4dca0fb5",
+      "published_at": "",
+      "platform": "custom"
+    }
+  ],
+  "updated_at": "2026-11-21T04:58:17+00:00"
+}

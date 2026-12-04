@@ -1,0 +1,43 @@
+/* LoadingPrimitive (components/LoadingPrimitive.tsx): centered 16px spinner + faint label, 150ms fade-in. */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--ink);
+  animation: loading-in 150ms ease-out both;
+}
+.loading__spinner {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;   /* keyframes live in css/1-primitives.css */
+}
+.loading__label {
+  font-size: var(--font-xs);
+  opacity: 0.6;
+}
+
+/* inside a row or a button-sized slot: no vertical padding */
+.loading--inline { display: inline-flex; padding: 0; }
+
+/* whole page: dimmed scrim, centered, above the content and the nav, below sheets' toasts */
+.loading--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  padding: 0;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+@keyframes loading-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .loading { animation: none; }
+  .loading__spinner { animation-duration: 1.4s; }
+}

@@ -1,0 +1,29 @@
+{
+  "bookmarks": [],
+  "highlights": [
+    {
+      "bookAuthor": "Arthur Conan Doyle",
+      "bookTitle": "The Red-Headed League",
+      "chapter": "0",
+      "chapter_id": "manual_c6995ac5f28641e1::0",
+      "color": "yellow",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s4f4f84d610",
+      "note": "Watson's usual way in: a visit that turns into a case.",
+      "selected_text": "I had called upon my friend, Mr. Sherlock Holmes",
+      "text": "I had called upon my friend, Mr. Sherlock Holmes"
+    }
+  ],
+  "notes": [],
+  "updated_at": 1795237099903,
+  "id": "manual_c6995ac5f28641e1",
+  "rating": 5.0,
+  "comments": [
+    {
+      "id": "mc8a57076c6",
+      "text": "A classic: short, clever, and easy to start with.",
+      "createdAt": "2026-11-21T04:58:19Z"
+    }
+  ],
+  "rating_at": 1795237099901
+}

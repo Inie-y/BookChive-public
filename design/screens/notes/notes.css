@@ -1,0 +1,526 @@
+/* ============================================================
+   Notes screen — book-grouped redesign
+   ============================================================ */
+
+/* ── Toolbar (sort control, replaces PageBar) ───────────────── */
+
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--pad) 4px;
+  position: sticky;
+  top: var(--bar-h);
+  z-index: 20;
+  background: var(--bg);
+}
+
+/* ── Sort control ────────────────────────────────────────────────
+   Icon-only, on the shared .icon-btn / .icon-btn--sm primitive
+   (1-primitives.css) -- size, circular shape, and hover lift come from
+   there. The menu is <Popover variant="menu"> + .dropdown__item rows
+   (4-overlays.css). Only the resting tint is a notes-local delta. */
+
+.notes-sort-btn { color: var(--ink-faint); display: inline-flex; align-items: center; gap: 6px; }
+.notes-sort-btn svg { flex-shrink: 0; }
+
+/* ── Note list ───────────────────────────────────────────────── */
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 48px;
+  gap: 24px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  max-width: 680px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* ── Book group ──────────────────────────────────────────────── */
+
+.note-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.note-group:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.note-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: opacity var(--dur) var(--ease);
+  text-align: left;
+  width: 100%;
+  /* Above the note list below it, so the "..." menu (and its hover fade) is not painted under the first card. */
+  position: relative;
+  z-index: 1;
+}
+
+.note-group-head:hover {
+  opacity: 0.75;
+}
+
+.note-group-head:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+.note-group-head--orphan {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.note-group-head--orphan:hover {
+  opacity: 0.5;
+}
+
+/* Fluid title size + metadata wrap -- scoped overrides on the shared
+   .entity-row__* primitive (1-primitives.css), not edits to the primitive
+   itself (Anti-Spaghetti Rule 9: screen-specific styling stays in the
+   screen's own CSS). clamp() range matches the UI review's "Post/Book
+   Title" spec so the book name in a note-group header scales between
+   mobile and desktop instead of a single fixed size feeling cramped on
+   a phone or small on a wide screen. */
+.note-group-head .entity-row__title {
+  font-size: 16px;                 /* a little above the 14px comments under it */
+}
+
+.note-group-head .entity-row__sub {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.note-group-rating {
+  flex: 1 0 100%;            /* its own row, just above the comments */
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.note-group-deleted {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ── Note stream + item ──────────────────────────────────────────
+   Minimal-typography redesign 2026-09-06 (user): the per-highlight
+   container is no longer a card. No background, no border box, no radius,
+   no shadow -- items flow like paragraphs of a book's endpaper, separated
+   only by a hairline (--line-2) bottom rule. .note-card / .note-group-list
+   renamed .note-item / .note-stream. */
+
+.note-stream {
+  display: flex;
+  flex-direction: column;
+}
+
+.note-item {
+  position: relative;  /* the "⋯" <Popover> anchor is absolute inside */
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+/* Which highlight you point at (or whose "..." menu is open, `:focus-within`) shows only by the quote's left line appearing in grey
+   (.note-quote below) -- no background band (user, 2026-11-17). */
+
+/* Each .note-item is the sole child of its own <li>, so `.note-item:last-child`
+   would match every item -- scope the "no rule on the last one" to the last
+   <li> of the stream instead. */
+.note-stream > li:last-child .note-item {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+/* ── More menu ("⋯") ─────────────────────────────────────────────
+   The menu itself is <Popover variant="menu"> -- .popover--menu shell +
+   .dropdown__item rows (design/css/4-overlays.css). Only the trigger
+   button + its anchor position live here now. */
+
+.note-item > .popover-anchor {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;                           /* above the quote text, which spans the same corner */
+}
+/* The z-index above makes the anchor its own stacking context, so an open "..." menu would sit under the NEXT item's button:
+   the item with an open menu stays above its neighbours (the library rows do the same). */
+.note-item:has(.popover) { z-index: 3; }
+
+/* Only while the card is pointed at (or focused, or its menu is open); it has its own fill so it can be found then (user
+   2026-11-19: the fill-less one could not be seen; 2026-11-20: and it need not sit on every card the rest of the time). */
+.note-more-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.note-item:hover .note-more-btn,
+.note-item:focus-within .note-more-btn,
+.note-more-btn[aria-expanded="true"],
+.note-more-btn:focus-visible {
+  opacity: 1;
+}
+
+.note-more-btn:hover {
+  background: color-mix(in srgb, var(--ink) 15%, var(--bg));
+  color: var(--ink);
+}
+
+/* A wide touch screen (a tablet) has no hover: its cards show the button. A phone has no button at all (tap mode). */
+@media (hover: none) {
+  .note-item .note-more-btn { opacity: 1; }
+}
+
+/* Phone (tap mode): the whole card opens its actions in a bottom sheet. */
+.note-sheet { display: flex; flex-direction: column; padding: 4px 0; }
+.note-sheet .dropdown__item { min-height: 48px; padding: 0 16px; font-size: var(--font-md); }
+
+.note-item--tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.note-item--tap .note-quote {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Quote ───────────────────────────────────────────────────── */
+/* The highlighted passage has no line and no fill, also when pointed at, focused or pressed (user 2026-11-19: the grey panel that
+   used to show behind it is gone). 16px indent; right padding clears the "..." button. The vertical padding and the negative
+   margin cancel each other: kept so the text does not move. */
+
+/* .p primitive gives font-size --font-sm + color --ink + margin 0 */
+.note-quote {
+  position: relative;
+  padding: 4px 36px 4px 16px;
+  margin: -4px 0;
+  border: 0;
+  background: none;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+/* ── Image highlight ─────────────────────────────────────────── */
+/* Single-image cards: show the whole image, no crop -- user request
+   2026-09-02, replacing the 2026-08-30 aspect-ratio(4/3) + object-fit:cover
+   edge-to-edge design (see DEVLOG for that fix's own reasoning; kept for
+   the 2+-image gallery below, .note-gallery-cell, which still needs
+   uniform cells for a clean grid -- a single highlighted image has no such
+   constraint). Still guards the ORIGINAL 2026-08-29 bug this replaced
+   (.note-img was `height: auto` with no cap, so a tall portrait screenshot
+   stretched to fill the whole card) via `max-height` instead of a fixed
+   ratio -- height is capped, width is capped, but neither is FORCED, so
+   the box shrinks to the image's own scaled size (`width: fit-content`)
+   rather than always spanning the full card width. This deliberately
+   drops the "bleeds edge-to-edge, matches the card's own top corners"
+   convention documented in the 2026-08-30 note above for this one case --
+   a letterboxed image inside a full-width box would look like unused
+   space on both sides for a narrow/portrait image, which is exactly what
+   this change is trying to avoid. Not a candidate for the sign()-based
+   viewport-edge border-radius trick applied to reader.css the same
+   session: `.notes-list` keeps a permanent 16px side padding at every
+   viewport width (never true edge-to-edge), and this box no longer forces
+   full card width either, so there's no state where it equals 100lvw for
+   sign() to detect. */
+
+.note-img-btn {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 0 14px;   /* align with the quote's essence-line indent */
+  border-radius: var(--r-md);
+  overflow: hidden;
+  cursor: pointer;
+  /* Hairline frame instead of the old --shadow-1 lift -- no resting
+     shadows in the minimal-typography stream (2026-09-06); the border
+     still reads a screenshot as a framed photo, not a raw asset. */
+  border: 1px solid var(--line-2);
+}
+
+.note-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(55vh, 480px);
+  background: var(--surface);
+}
+
+/* ── Same-chapter image gallery ──────────────────────────────── */
+
+.note-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  margin: 8px 0 0 14px;   /* align with the quote's essence-line indent */
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+}
+
+/* 3 images: first cell spans full width */
+.note-gallery-3 .note-gallery-cell:first-child {
+  grid-column: 1 / -1;
+}
+
+.note-gallery-cell {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.note-gallery-cell img,
+.note-gallery-cell video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.note-gallery-more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+
+/* .note-lightbox-* renamed .img-lightbox-* and moved to the shared
+   "Image lightbox" section in design/css/4-overlays.css 2026-09-17 --
+   merged with reader.css's own copy (design/reader-media.tsx), which had
+   slightly different values. */
+
+/* ── Per-highlight memo ──────────────────────────────────────────
+   The user's own note attached to a highlight (was .note-body--attached).
+   Minimal-typography redesign 2026-09-06 (user): sits under the quote,
+   indented to line up with the quote text (margin-left: 14px, matching
+   .note-quote's essence-line indent). A flat --bg-2 surface with NO
+   border -- the tint alone separates it from the quote above. Secondary
+   ink, smaller, tighter line-height than the quote. */
+
+/* .note-memo-wrap carries the indent; several notes on one highlight (duplicate records with different notes)
+   are listed one under another, 6px apart. */
+.note-memo-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0 14px;
+}
+
+/* .note-memo is the shared `.memo-box` primitive (1-primitives.css) on a darker grey than the page tint, so a
+   note stands out from the quote above it without a border. One step darker than a series comment (.comment-item uses
+   --surface), so the two boxes on this page cannot be mistaken for each other (user 2026-11-18); a little --ink is mixed in,
+   which darkens in the light theme and lightens in the dark one. */
+.note-memo { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+
+/* ── Inline note editor (add/edit a note on a highlight) ────────
+   Reuses updateHighlightNote (design/hooks/useAnnotations.ts), the same
+   write path the reader's own HighlightNotePopup (useSelectionHighlight.tsx)
+   already uses -- one field, one update function, two entry points. */
+
+.note-edit {
+  margin: 10px 14px 0;
+}
+
+.note-edit__input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  resize: vertical;
+}
+
+.note-edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ── Chapter blocks ──────────────────────────────────────────────
+   2026-09-06 redesign: the chapter heading shows ONCE per chapter (was
+   repeated on every card). Blocks are ordered by their most recent
+   highlight, so "recent first" still reads without the repetition.
+   Orphan items collapse into one "챕터 미상" block. */
+
+.note-chapters {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Breathing room between chapter blocks so they read as separate sections. */
+.note-chapter {
+  padding-bottom: 22px;
+}
+.note-chapter:last-child {
+  padding-bottom: 0;
+}
+
+.note-chapter__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 4px 6px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+/* A button when it can open the reader, a plain span for orphan/unknown. */
+.note-chapter__title {
+  min-width: 0;
+  font-size: var(--font-sm);
+  font-weight: 650;
+  color: var(--ink);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+
+button.note-chapter__title:hover { color: var(--ink-soft); }
+
+.note-chapter__meta {
+  flex-shrink: 0;
+  font-size: var(--font-2xs);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The per-card `.note-meta` / `.note-date` dateline was removed 2026-09-06 --
+   a near-empty right-aligned date under every card stretched the stream. The
+   date now lives once per section: on `.note-chapter__head` (grouped) or the
+   group head's sub-line (flat one-shots). */
+
+/* ── Books index ─────────────────────────────────────────────────
+   The page's books as a contents list. Wide screen: a column left of the notes that stays in view and scrolls on its own
+   (a thin scrollbar shows that it does), a hairline between it and the notes. Phone: no list. The book in view is marked (aria-current): ink and weight, no fill. */
+.notes-body { display: block; }
+.notes-index__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-index__count { color: var(--ink-faint); font-weight: 400; }
+.note-group { scroll-margin-top: calc(var(--bar-h) + 12px); }
+
+@media (min-width: 768px) {
+  .notes-body { display: flex; justify-content: center; align-items: flex-start; gap: 40px; padding: 0 var(--pad); }
+  .notes-index {
+    flex: 0 0 220px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: calc(var(--bar-h) + 16px);
+    max-height: calc(100dvh - var(--bar-h) - 32px);
+    margin-top: 16px;
+    padding-right: 12px;
+    border-right: 1px solid var(--line-2);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .notes-index__item {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ink-faint);
+    font: inherit;
+    font-size: var(--font-xs);
+    cursor: pointer;
+  }
+  .notes-index__item:hover { background: var(--chip-hover-bg); color: var(--ink); }
+  .notes-index__fold { flex: none; align-self: flex-start; margin-bottom: 4px; color: var(--ink-faint); }
+  .notes-index.is-collapsed { flex: 0 0 36px; padding-right: 0; border-right: 0; }
+  .notes-index__item[aria-current="true"] { color: var(--ink); font-weight: 600; }
+  .notes-body > .notes-list { flex: 1 1 680px; min-width: 0; margin-inline: 0; }
+  .note-group { scroll-margin-top: calc(var(--bar-h) + 12px); }
+}
+
+/* Fold a book's highlights (chevron at the end of its head). */
+
+/* Phone: body text one step smaller, and a tighter line for saved highlights (user 2026-11-19: "the highlights feel big").
+   Measured at 393px: quotes were 14px on a 1.65 line (23px); now 13px on 1.5 (19.5px). --font-sm is scoped to this screen,
+   so every text that uses it shrinks together; the reader's own size setting is not touched. */
+@media (max-width: 767px) {
+  .notes-screen { --font-sm: 13px; }
+  /* The right padding (36px) only kept the text clear of the "..." button, which left a 58px empty strip at 393px (text ended at
+     335px, left margin 36px). Text may now run under the button (user 2026-11-19: "overlap is fine, widen it"): 8px. */
+  .note-quote { line-height: 1.5; padding-right: 8px; }
+}
+
+/* The folded book card: cover, title, author line (avatar, name, rating, date), and the newest highlight when there is no comment. */
+.note-group-cover { display: block; width: 52px; height: 74px; object-fit: cover; border-radius: var(--r-sm); background: var(--line-2); }
+.note-group-head .entity-row__sub { align-items: center; }
+.note-group-preview {
+  flex: 1 0 100%;
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.note-group-head { flex-wrap: wrap; }
+.note-group-side { flex: none; align-self: flex-start; }
+/* the count is the card's last line, at its right edge */
+.note-group-more {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  color: var(--ink-faint);
+  font-size: var(--font-xs);
+}
+
+/* A book's page: a divider and the "Highlights" heading above the highlights. */
+
+.note-group--body { margin-top: 0; padding-top: 0; border-top: 0; }
+.note-show-all { display: block; margin: 8px auto 4px; padding: 8px 14px; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: var(--font-xs); font-weight: 600; cursor: pointer; }
+.note-show-all:hover { color: var(--ink); }
+
+/* On a book's page the highlights are few: only the one divider above "Highlights", and a hairline between two highlights of
+   the same stretch -- no extra line under every chapter title. */
+.note-group--body .note-chapter__head { border-bottom: 0; padding-top: 12px; }
+.note-group--body .note-chapter { padding-bottom: 8px; }
+.note-group--body .note-chapter:last-child .note-stream > li:last-child .note-item { border-bottom: 0; }
+
+/* All / Thread / Text / Images / Marked (the Library's kinds), left of the sort button; it scrolls sideways when it does not fit, the same size as it (--font-sm, 600): the chosen one in ink, the others faint. */
+.notes-filter { display: flex; align-items: center; gap: 0; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.notes-filter::-webkit-scrollbar { display: none; }
+.notes-filter__btn { flex: none; }
+.notes-filter__btn { min-height: 36px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: var(--font-sm); font-weight: 600; color: var(--ink-faint); cursor: pointer; }
+.notes-filter__btn:first-child { padding-left: 0; }
+.notes-filter__btn.is-on { color: var(--ink); }

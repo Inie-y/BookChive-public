@@ -1,0 +1,1024 @@
+/* ============================================================
+   Layer 2: Library screen
+   ============================================================ */
+
+/*  Screen shell  */
+
+/* display/flex-direction/background: shared screen-shell rule,
+   design/css/1-primitives.css (moved out 2026-09-17). height is the
+   only bit that's genuinely library-specific. */
+.library-screen {
+  height: 100%;
+}
+
+/*  Continue banner  */
+
+/* Continue is a picture banner (ContinueRows.tsx): the book's cover behind the line, sharp (blurred for an adult book, for a book
+   with only an author picture, and a tone gradient for a book with neither), darkened a little so the white text always reads, the
+   author's picture as a small round, and the "< 1/3 >" control on the right. The same at every width, 96px high, 120px from tablet
+   width up. A swipe of 72px or more (touch) or an arrow (mouse) changes the book. */
+.library-hero { margin: 6px 0 34px; }
+.library-hero .lib-section-head { padding: 12px 0 8px; }
+
+.continue-pager {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 96px;
+  padding: 0 8px 0 16px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #3a3835;
+  color: #fff;
+  touch-action: pan-y;
+}
+@media (min-width: 768px) {
+  .continue-pager { height: 120px; padding: 0 12px 0 24px; }
+}
+
+.continue-pager__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62);
+  animation: continue-pager-bg-in 0.3s var(--ease, ease) both;
+}
+.continue-pager__bg--blur {
+  inset: -30px;
+  width: calc(100% + 60px);
+  height: calc(100% + 60px);
+  filter: blur(18px) brightness(0.58) saturate(1.15);
+}
+.continue-pager__bg--tone { filter: none; background: linear-gradient(135deg, var(--tone), color-mix(in srgb, var(--tone) 50%, #000)); }
+.continue-pager__bg--tone[data-tone="0"] { --tone: #b7826f; }
+.continue-pager__bg--tone[data-tone="1"] { --tone: #7f9aa0; }
+.continue-pager__bg--tone[data-tone="2"] { --tone: #c9b07a; }
+.continue-pager__bg--tone[data-tone="3"] { --tone: #6f8068; }
+.continue-pager__bg--tone[data-tone="4"] { --tone: #8f7ba0; }
+.continue-pager__bg--tone[data-tone="5"] { --tone: #4a5160; }
+@keyframes continue-pager-bg-in { from { opacity: 0; } to { opacity: 1; } }
+
+.continue-pager__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.05));
+}
+
+.continue-pager__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 768px) { .continue-pager__item { gap: 16px; } }
+.continue-pager__item:active { opacity: 0.8; }
+.continue-pager__item--next { animation: continue-pager-next 0.25s var(--ease, ease) both; }
+.continue-pager__item--prev { animation: continue-pager-prev 0.25s var(--ease, ease) both; }
+@keyframes continue-pager-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes continue-pager-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+
+.continue-pager__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  font-size: var(--font-icon);
+  font-weight: 700;
+}
+.continue-pager__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (min-width: 768px) { .continue-pager__avatar { width: 56px; height: 56px; font-size: var(--font-lg); } }
+
+.continue-pager__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.continue-pager__title {
+  font-size: var(--font-icon);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.continue-pager__author {
+  font-size: var(--font-xs);
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 768px) {
+  .continue-pager__title { font-size: var(--font-lg); }
+  .continue-pager__author { font-size: var(--font-compact); }
+}
+
+.continue-pager__nav { flex: none; display: flex; align-items: center; gap: 2px; }
+.continue-pager__count { font-size: var(--font-xs); opacity: 0.85; font-variant-numeric: tabular-nums; }
+.continue-pager__arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.continue-pager__arrow--prev { transform: scaleX(-1); }
+.continue-pager__arrow:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) { .continue-pager__arrow:not(:disabled):hover { background: rgba(255, 255, 255, 0.18); } }
+@media (hover: none) { .continue-pager__arrow { display: none; } }   /* a touch screen swipes */
+@media (prefers-reduced-motion: reduce) {
+  .continue-pager__item--next, .continue-pager__item--prev, .continue-pager__bg { animation: none; }
+}
+
+/* A page change scrolls here: the filter / controls row lands just under the app bar and the first row follows it, instead of the
+   list's first row being pushed up behind the bar (user 2026-11-20: it scrolled too far down). */
+.library-main { scroll-margin-top: calc(var(--bar-h) + 8px); }
+
+/*  Book list  */
+
+.book-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The library's single list view (also AuthorScreen's book list). The
+   `viewMode=grid` tweak that this comment used to mention was dead
+   plumbing -- removed 2026-09-10, no grid path was ever built. */
+.feed-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.library-rating-group {
+  padding: 18px 0 8px;
+  color: var(--ink-soft);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.feed-card {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  grid-template-areas:
+    "avatar meta actions"
+    "avatar body body";
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+
+.feed-card:last-child { border-bottom: none; }
+/* The press feedback must not apply while the row's "..." popup is open: `:active` matches the
+   row whenever the pointer is down on ANY descendant (the popup's buttons included), and
+   `opacity < 1` makes the row a stacking context, which drops the popup UNDER the next row for
+   the length of the press -- mouseup then lands on that row and the menu button never gets its click. */
+.feed-card:active:not(:has(.popover)) { opacity: 0.85; }
+/* An open popup row stays above its neighbours (rows are position:relative). */
+.feed-card:has(.popover) { z-index: 2; }
+
+.feed-card__avatar-btn {
+  grid-area: avatar;
+  align-self: start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  /* A button's inline content leaves a line-height gap under the circle (27px tall
+     for a 20px avatar); flex removes it so the circle and the name line centre. */
+  display: flex;
+}
+
+.feed-card__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+/* The "marked" bookmark after the author: the same quiet grey as the row's other small icons, not the inherited near-black
+   (user 2026-11-18). */
+.feed-card__starred {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-faint);
+}
+
+.feed-card__author {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.4;
+  letter-spacing: -0.224px;
+}
+
+.feed-card__author:hover { color: var(--ink); }
+
+/* The dateline is the date and the view count (no @handle) in the smallest text size;
+   colour from `p p--faint` on each element. */
+.feed-card__date,
+.feed-card__views {
+  font-size: var(--font-xs);
+  line-height: 1.4;
+  letter-spacing: -0.12px;
+}
+
+.feed-card__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.feed-card__more {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.feed-card:hover .feed-card__more,
+.feed-card__more:focus-visible { opacity: 1; }
+
+.feed-card__select {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.feed-card.is-selected .feed-card__select {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.feed-card__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* A flex/grid item never shrinks below its content: one long unbroken string (a
+     row of box-drawing characters as the excerpt) pushed the whole row past the
+     screen edge. */
+  min-width: 0;
+}
+
+/* Mobile: adopt .compact-list-row's layout (design/css/1-primitives.css,
+ * "space-minimized, mobile-first list row") -- avatar sits inline with
+ * author/date/handle on one line only instead of a persistent left
+ * column, body runs full width below with no indent. User request,
+ * 2026-09-04: "compact-list-row는 모바일에서만 적용해". CSS-only override
+ * of the existing .feed-card markup (avatar-btn/meta/actions/body stay
+ * siblings, same DOM LibraryCards.tsx already renders) rather than
+ * switching to the literal .compact-list-row primitive class -- that
+ * primitive has no interactive actions/select/expand affordances
+ * (built for read-only Series/Other-Works lists), so reusing it here
+ * would mean either stripping those features on mobile or duplicating
+ * this component's markup per breakpoint. Restyling the same elements
+ * gets the identical visual result (padding is already 16px 0 on both,
+ * unchanged) with zero risk to LibraryCards.tsx, which a concurrent
+ * session is mid-editing (the view-count feature) as of this change. */
+@media (max-width: 767px) {
+  .feed-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 4px;
+  }
+
+  /* Same 36px avatar as desktop (it used to be squeezed to 20px here); the row is
+     36px tall and the name/date line is centred on it. */
+  .feed-card__avatar-btn { order: 1; }
+
+  .feed-card__meta {
+    order: 2;
+    /* basis 0: the line takes the room left beside the "..." and wraps inside it. With "auto" a long author name plus date
+       and views asked for their full width, and the "..." was pushed to the next line (user 2026-12-01). */
+    flex: 1 1 0;
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .feed-card__actions { order: 3; }
+
+  .feed-card__body {
+    order: 4;
+    flex: 1 1 100%;
+  }
+}
+
+.feed-card__title {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+  letter-spacing: -0.374px;
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* "외 N편" -- signals a series_registry-linked entry is not a standalone
+   one-shot (devlogs/TODO.md "retire physical series merging" sub-item ③).
+   Deliberately muted/informational, unlike .tag--adult's warning-orange
+   fill -- this is metadata, not a content warning. */
+.feed-card__series-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-faint);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  letter-spacing: -0.12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The "외 N편" badge (base: .feed-card__series-badge) is now a button that
+   opens SeriesEpisodesBadge's <Popover>/<BottomSheet>. --btn only adds the
+   button reset + a hover; fill/shape come from the base rule above. */
+.feed-card__series-badge--btn {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.feed-card__series-badge--btn:hover { background: var(--chip-hover-bg); color: var(--ink-soft); }
+
+/* Thread series card: the title row carries the count, the body lists the latest threads' first lines. */
+.feed-card__series-count {
+  margin-left: 6px;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--ink-faint);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The series' first thread: its first tweet in full (the single-thread card look), then the one-line rest. */
+/* A thread in a list (alone or in a series card): picture left, text right, then its own rating / comments memo, and its "..." (top right,
+   shown on row hover). */
+.thread-row { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.thread-row + .thread-row { border-top: 1px solid var(--line-2); }
+.thread-row__open { display: flex; gap: 14px; cursor: pointer; }
+.thread-row__open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-md); }
+.thread-row__media { flex: none; width: 168px; }
+.thread-row__media .feed-card__image-strip { margin: 0; }
+.thread-row__media .feed-card__image-strip img,
+.thread-row__media .feed-card__image-strip video { height: 168px; object-position: top; }
+.thread-row__body { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; padding-right: 36px; }
+.thread-row__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  /* a link card (reader) keeps the picture beside the text, only smaller */
+  .thread-row__media { width: 112px; }
+  .thread-row__media .feed-card__image-strip img,
+  .thread-row__media .feed-card__image-strip video { height: 112px; }
+  /* a thread in a phone's list: the text first, a small square picture to its right (user 2026-12-01: pictures across the
+     whole row made one series card fill the screen) */
+  .feed-card .thread-row__open { gap: 12px; align-items: flex-start; }
+  .feed-card .thread-row__body { order: -1; padding-right: 0; }
+  .feed-card .thread-row__media { width: 88px; }
+  .feed-card .thread-row__media .feed-card__image-strip img,
+  .feed-card .thread-row__media .feed-card__image-strip video { height: 88px; }
+  .feed-card .thread-row__text { -webkit-line-clamp: 4; }
+  /* nothing to read beside it: the picture takes the row, kept low */
+  .feed-card .thread-row__open:not(:has(.thread-row__text)) { flex-direction: column; gap: 6px; align-items: stretch; }
+  .feed-card .thread-row__open:not(:has(.thread-row__text)) .thread-row__body { order: 0; flex: none; }
+  .feed-card .thread-row__open:not(:has(.thread-row__text)) .thread-row__media { width: 100%; }
+  .feed-card .thread-row__open:not(:has(.thread-row__text)) .feed-card__image-strip :is(img, video) { height: 120px; }
+  /* only a series row has its own "...": the row ends before it */
+  .feed-card .thread-row .thread-row__open { padding-right: 40px; }
+}
+.thread-row__more { position: absolute; top: 6px; right: 0; }
+.feed-card:hover .thread-row .feed-card__more { opacity: 0; }
+.feed-card .thread-row:hover .feed-card__more,
+.feed-card .thread-row .feed-card__more:focus-visible,
+.feed-card .thread-row .feed-card__more[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .feed-card .thread-row .feed-card__more { opacity: 1; } }
+
+.feed-card__digest { display: flex; flex-direction: column; }
+
+.feed-card__digest > .feed-card__series-badge,
+.feed-card__digest > .popover-anchor { margin-left: 0; margin-top: 2px; }
+/* the badge is sized to its words, not stretched across the card */
+.feed-card__digest > .feed-card__series-badge,
+.feed-card__digest > .popover-anchor { align-self: flex-start; }
+
+/* A thread card has no title row: the badge is a row of the body, sized to its text. */
+.feed-card__body > .feed-card__series-badge,
+.feed-card__body > .popover-anchor {
+  align-self: flex-start;
+  margin-left: 0;
+}
+
+/* The "..." action menu, now inside <Popover> / <BottomSheet> like the episode
+   list below (it was an inline row-expansion). The primitive supplies the container
+   chrome (border, radius, shadow, max-height); this just pads + scrolls the body. */
+.feed-card__action-panel { cursor: default; }
+
+.popover .feed-card__action-panel,
+.sheet-card--panel .feed-card__action-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* Fluid size (user, 2026-10-13: a long comment did not fit and was hard to write
+   in): the popover is wide enough to read a paragraph and tall enough for a long
+   memo; the panel inside scrolls past that. The base .popover is a fixed 264px box. */
+.popover.feed-card__more-popover {
+  border: 0;                 /* the soft shadow alone lifts it; no hairline */
+  width: 240px;
+  max-height: min(80vh, 640px);
+}
+
+/* Wraps the trigger + popup so presses inside the menu never reach the card row. */
+.feed-card__more-wrap { display: inline-flex; }
+
+/* The episode list, now inside <Popover> / <BottomSheet> (was an inline
+   full-width row-expansion). The primitive supplies the container chrome
+   (border, radius, shadow, max-height); this just pads + scrolls the body. */
+.popover .feed-card__episode-panel,
+.sheet-card--panel .feed-card__episode-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  cursor: default;
+}
+
+/* size/colour from `p p--faint` on the element */
+.feed-card__episode-status {
+  margin: 0 0 8px;
+}
+
+.feed-card__episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Now a <button> (was a static <li>): each row navigates to that episode's
+   book detail page. Reset the button chrome, keep the baseline flex row. */
+.feed-card__episode-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.feed-card__episode-row:hover {
+  background: var(--bg-2);
+}
+
+.feed-card__episode-row:hover .feed-card__episode-title {
+  color: var(--ink-soft);
+}
+
+/* Title only (no date / view count on the right). A long title wraps instead of being cut
+   with an ellipsis; the popup itself grows with it, see the .popover rule below. */
+.feed-card__episode-title {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The episode popup sizes to its content: as wide as the longest title (within the screen),
+   as tall as the list (the base .popover caps at 60vh / 320px and the panel scrolls beyond). */
+.popover:has(.feed-card__episode-panel) {
+  width: max-content;
+  min-width: 264px;
+  max-width: min(440px, calc(100vw - 24px));
+  max-height: min(75vh, 640px);
+}
+
+/* The "..." menu's body (2026-11-05 redesign, user: "the buttons are not told apart, the add-comment button looks crude, the
+   border turns blue while writing"): three sections split by hairlines -- rating, comments, actions -- and every action a
+   real button (a tinted tile with its own border) instead of a bare text row. Text only, no icons: the 2026-10-13 decision. The panel's own `gap` spaces
+   the sections, so none of these carry a margin. The detail-page lists use the same popup. */
+
+/* The menu: the rating row with one hairline under it, then Edit and Delete as plain items. */
+.feed-card__action-line { box-sizing: border-box; width: 100%; }
+.feed-card__action-line--rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-2);
+}
+.dropdown__item.feed-card__action-line { min-height: 40px; padding: 0 12px; border-radius: 0; }
+/* Writing / editing a comment: a wider popup, room around the field, and a field tall enough to read what is typed.
+   (Both containers, or `.popover .feed-card__action-panel { padding: 0 }` wins.) */
+.popover.feed-card__more-popover:has(.feed-card__action-panel--write) { width: 360px; }
+.popover .feed-card__action-panel--write,
+.sheet-card--panel .feed-card__action-panel--write { padding: 16px; }
+.feed-card__action-panel--write .comment-editor { gap: 12px; }
+.feed-card__action-panel--write .comment-editor__input { min-height: 112px; padding: 12px 14px; line-height: 1.6; }
+/* in the menu the pencil / trash are always there, under their comment */
+.feed-card__action-panel--write .comment-item__actions { position: static; justify-content: flex-end; opacity: 1; }
+.feed-card__action-panel--write .comment-add { opacity: .6; }
+a.feed-card__action-line { text-decoration: none; }
+
+/* The user's own rating + 한줄평, shown passively (the .memo-box flat
+ * surface, design/css/1-primitives.css). Sits directly above the tag row
+ * (moved here 2026-10-05, was between the title and subtitle/excerpt) --
+ * `.feed-card__body`'s own `gap: 4px` flex spacing places it, no margin
+ * needed here. 2026-10-01 user request. */
+.feed-card__rating-memo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A rating with no comment is a small chip, not a full-width ~44px box; a comment keeps the full box (user 2026-11-19). */
+.feed-card__rating-memo:not(:has(.feed-card__memo-track)) { align-self: flex-start; padding: 3px 8px; }
+
+/* one line: rating, comment (takes the rest and wraps), "< n/N >" */
+.feed-card__rating-memo .feed-card__rating-memo-rating { flex: none; line-height: 20px; }
+.feed-card__rating-memo .feed-card__memo-track { flex: 1 1 0; min-width: 0; }
+.feed-card__rating-memo .feed-card__rating-memo-text { line-height: 20px; }
+.feed-card__rating-memo .feed-card__memo-nav { flex: none; height: 20px; }
+.feed-card__rating-memo .feed-card__memo-nav .icon-btn { width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; }
+
+.feed-card__memo-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.feed-card__memo-count {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.feed-card__memo-prev svg { transform: scaleX(-1); }
+.feed-card__memo-nav .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* one comment wide; the buttons (desktop) or a swipe (phone) move between them */
+.feed-card__memo-track {
+  display: flex;
+  align-items: flex-start;
+  height: var(--memo-h, auto);
+  overflow-x: auto;
+  overflow-y: hidden;
+  transition: height 0.15s var(--ease);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.feed-card__memo-track::-webkit-scrollbar { display: none; }
+.feed-card__memo-track > .feed-card__rating-memo-text {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 767px) {
+  .feed-card__memo-prev, .feed-card__memo-next { display: none; }
+}
+
+/* Single "★ N.N" text, not the full 5-star row (2026-10-06, user: the
+ * interactive <StarRating> row took up too much space on a list card) --
+ * same values as notes.css's .note-group-memo__rating, same compact shape. */
+.feed-card__rating-memo-rating {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.feed-card__rating-memo-text {
+  color: var(--ink-soft);
+  word-break: keep-all;
+  white-space: pre-line;      /* a series with several comments shows each on its own line */
+}
+
+/* size/colour/margin from `p p--soft` on the element */
+.feed-card__subtitle {
+  line-height: 1.47;
+  letter-spacing: -0.224px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* size/colour/margin from `p p--faint` on the element */
+.feed-card__excerpt {
+  line-height: 1.47;
+  letter-spacing: -0.224px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.feed-card__image-strip {
+  display: grid;
+  gap: 3px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.feed-card__image-strip--1 { grid-template-columns: 1fr; }
+.feed-card__image-strip--2 { grid-template-columns: repeat(2, 1fr); }
+.feed-card__image-strip--3 { grid-template-columns: repeat(3, 1fr); }
+.feed-card__image-strip img,
+.feed-card__image-strip video {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+
+/* One meta row: the rating first, then the tag chips (unchanged look). Only the rating is followed by a hairline "|"; a comment
+   box (FeedCardRatingMemo) sits in its own row above. (2026-11-19) */
+.feed-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+}
+/* The rating is a chip like the tags (the "|" that used to separate it from them is gone): the .tag look, with an ink star value. */
+.feed-card__rating-text { font-weight: 600; color: var(--ink); }
+
+/*  Grid view  */
+/* Cover image fills the cell */
+.book-cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.book-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book-cover__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  overflow: hidden;
+  padding: 8px;
+}
+
+/* colour from `p p--faint`; 11px is below the .p scale */
+.book-cover__placeholder-text {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-width: 100%;
+}
+
+.book-cover--grid,
+.book-cover--detail {
+  border-radius: inherit;
+}
+
+.book-cover--row,
+.book-cover--note {
+  border-radius: inherit;
+}
+
+/* 19 badge inside grid card cover -- positioned top-right */
+/* Solid --tag-adult-bg fill (same as every other adult-mark/tag--adult
+   use) -- was a translucent frosted-glass tint + var(--tag-adult-color)
+   text, which read as near-invisible after --tag-adult-bg/-color were
+   swapped to a solid-orange-fill design (2026-08-05, user request: the
+   badge should read as a filled orange chip, not a soft tinted number). */
+/* "외 N편" corner overlay -- grid-card equivalent of .feed-card__series-badge
+   above. top-LEFT (adult-mark owns top-right) so both can show at once
+   without overlapping. Positioning lives on -slot (a <Popover>'s own anchor
+   span sets `position: relative`, so absolute offsets must land on a wrapper
+   OUTSIDE it, not on the badge itself -- see -series-badge--btn below and
+   SeriesEpisodesBadge in LibraryCards.tsx). */
+/* 2026-09-18: the badge is now a button when a real seriesId is present
+   (opens SeriesEpisodesBadge's <Popover>/<BottomSheet>, same as
+   .feed-card__series-badge--btn) -- was a dead <span> for every grid card,
+   so "+N more" never linked anywhere (user bug report). --btn only adds the
+   button reset + hover; fill/shape come from the base rule above. */
+/* Progress bar -- thin line below cover, no overlay */
+
+/* Search result */
+/* colour from `p p--faint`; 11px is below the .p scale */
+.book-row-subtitle {
+  font-size: var(--font-2xs);
+  margin-top: 1px;
+}
+
+.book-row-handle {
+  font-size: var(--font-2xs);
+}
+
+/* Bottom row: author (left) + heart (right) */
+/* colour from `p p--faint`; 11px is below the .p scale */
+/* Heart button -- below cover, visible only when starred or on hover */
+.library-empty {
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.library-empty {
+  padding: 40px 0;
+  font-size: var(--font-sm);
+}
+
+
+/*  Section head  */
+
+.lib-section-head {
+  display: flex;
+  align-items: center;
+  padding: 18px 0 8px;
+}
+/* label inside is the shared .h3 primitive (css/1-primitives.css, 14px) --
+   .lib-section-lbl removed 2026-09-06, heading-primitive migration ③ */
+
+/*  All-books controls row  */
+
+.lib-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 0 0 10px;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-2);     /* closes the controls; the feed starts below the rule */
+}
+
+.lib-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  /* The 15px icon is centred in a 34px button: pull the row out by the empty
+     margin so the right-most icon lines up with the list's right edge. */
+  margin-right: -9px;
+}
+
+.lib-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform 0.12s var(--ease);
+  white-space: nowrap;
+}
+
+.lib-filter-btn:hover,
+.lib-filter-btn.is-open {
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  color: var(--ink);
+}
+
+.lib-filter-btn:hover svg,
+.lib-filter-btn.is-open svg {
+  stroke-width: 2.3;
+}
+
+.lib-select-btn.is-on,
+.lib-rating-btn.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Row being dragged onto: a valid group target (desktop). */
+.feed-card[data-drop-target] {
+  outline: 2px dashed var(--ink-soft);
+  outline-offset: -2px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+
+/* Group-as-series dialog (select mode). */
+.group-series__target { color: var(--ink); }
+.group-series__error { color: var(--danger); font-size: var(--font-sm); margin: 0; }
+
+/* Rating filter menu: book count, right-aligned and muted. */
+.lib-rating-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.lib-icon-btn {
+  width: 34px;
+  padding: 0;
+}
+
+/* Sort shows icon + text: auto width, and the svg must not be squeezed by the flex row. */
+.lib-sort-btn {
+  width: auto;
+  padding: 0 10px;
+  gap: 6px;
+}
+.lib-sort-btn svg { flex-shrink: 0; }
+
+/* border/radius/background now live on the shared .select-bar base
+   (design/css/4-overlays.css) -- only the margin is unique to this screen. */
+.library-select-bar {
+  margin: 0 0 12px;
+}
+
+/* lib-sort-menu / lib-sort-item removed — use shared .dropdown / .dropdown__item (4-overlays.css) */
+
+/* Content kind filter pills — lives inside .lib-toolbar, flex-child */
+.lib-kind-pills {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Each pill pads its label by 8px; pull the row left by that much so the first
+     label ("All") starts on the same edge as the headings and the list. */
+  margin-left: -8px;
+}
+.lib-kind-pills::-webkit-scrollbar { display: none; }
+
+/* Same look as the breadcrumb segments and the admin tab nav
+   (.app-breadcrumb__segment, design/css/1-layout.css): 14px / 600, 32px high,
+   --r-md corners, --surface on hover, ink + 700 when selected. The shared
+   .filter-pill group (design/css/1-primitives.css) only supplies the flex base. */
+.lib-kind-pill {
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  background: transparent;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.lib-kind-pills .app-breadcrumb__sep { flex: none; }
+.lib-kind-pill:hover { background: var(--surface); color: var(--ink); }
+.lib-kind-pill:active { transform: scale(0.96); }
+
+/* Phones: five pills and the controls cannot share one row. Pills take the first row; the second reads
+   "<n> works" on the left and the sort button + a labelled "..." menu (Select, rating) on the right. The per-kind counts
+   are hidden to keep the pills short (the work count of the current filter moves to the second row). */
+.lib-toolbar__count { display: none; }
+@media (max-width: 767px) {
+  .lib-toolbar { flex-wrap: wrap; row-gap: 0; }
+  .lib-kind-pills { flex: 1 0 100%; }
+  .lib-toolbar__count {
+    display: block;
+    flex: 1;
+    font-size: var(--font-xs);
+    color: var(--ink-faint);
+  }
+  .lib-toolbar__actions { margin-left: auto; }
+  .lib-kind-pill__count { display: none; }
+}
+/* a mark on the "..." button while Select mode or a rating filter is in effect */
+.lib-more-btn.is-on { position: relative; color: var(--ink); }
+.lib-more-btn.is-on::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Selected kind-pill (전체/글/스레드/그림).
+   --- OLD VERSION (black chip) --- replaced 2026-09-06, do NOT use.
+       Kept per user request in case it's wanted back: delete the active
+       block below and un-comment this one.
+   .lib-kind-pill.is-on {
+     background: var(--chip-selected-bg);
+     color: var(--chip-selected-fg);
+     font-weight: 600;
+   }
+   --- CURRENT VERSION --- weight + ink only, no fill. Same treatment as
+       the Management tab-nav's .is-active (admin.css:55). User: the black
+       fill read as too heavy. font-size stays --font-xs (breadcrumb's
+       14px deliberately NOT copied). */
+.lib-kind-pill.is-on {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+.lib-kind-pill.is-on:hover { background: var(--surface); }
+.lib-kind-pill__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  opacity: 0.55;
+  font-size: 0.9em;
+}
+
+/* Heart button in list row */
+/* Always-visible star button variant (used in search/aux-panel lists where hover doesn't apply) */
+.book-row-starred {
+  color: var(--ink-faint);
+  transition: color var(--dur) var(--ease);
+}
+.book-row-starred.is-on--heart { color: var(--heart, #e05); }
+
+
+/*  Dark mode: cover shadows  */
+
+/* Section label inside the "..." menu (the rating list). */
+.popover--menu .dropdown__label {
+  padding: 10px 12px 4px;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  color: var(--ink-faint);
+}

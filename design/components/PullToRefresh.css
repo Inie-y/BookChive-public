@@ -1,0 +1,22 @@
+/* The round indicator that follows a pull from the top (components/PullToRefresh.tsx); it spins while the app reloads. */
+.pull-refresh {
+  position: fixed;
+  top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) - 40px);
+  left: 50%;
+  z-index: var(--z-nav);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--ink);
+  box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--ink) 30%, transparent);
+  transform: translate(-50%, var(--pull, 0px));
+  pointer-events: none;
+}
+.pull-refresh svg { transform: rotate(var(--pull-turn, 0deg)); }
+.pull-refresh.is-busy svg { animation: pull-refresh-spin 0.8s linear infinite; }
+@keyframes pull-refresh-spin { to { transform: rotate(360deg); } }

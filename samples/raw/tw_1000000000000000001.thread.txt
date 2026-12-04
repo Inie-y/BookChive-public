@@ -1,0 +1,79 @@
+---
+file_id: "tw_1000000000000000001"
+root_tweet_id: "1000000000000000001"
+title: "Apollo 11: landing and first step on the Moon, July 20-21, 1969."
+author: "Apollo 11 transcript (sample)"
+author_handle: "apollo11_sample"
+display_name: "Apollo 11 transcript (sample)"
+author_bio: "A sample thread built from the public-domain NASA mission transcript."
+source: "https://www.nasa.gov/history/alsj/a11/a11.landing.html"
+crawl_version: "1"
+uuid: "bcabb3a7-a601-45e8-a184-efd386a84ecf"
+tweet_ids: [1000000000000000001, 1000000000000000002, 1000000000000000003, 1000000000000000004, 1000000000000000005, 1000000000000000006, 1000000000000000007, 1000000000000000008, 1000000000000000009, 1000000000000000010, 1000000000000000011]
+---
+
+Title: Apollo 11: landing and first step on the Moon, July 20-21, 1969.
+Author: apollo11_sample
+Display name: Apollo 11 transcript (sample)
+Source: https://www.nasa.gov/history/alsj/a11/a11.landing.html
+Date: 2026-11-21
+Total tweets: 11
+Complete: true
+Tags:
+
+════════════════════════════════════════════════════════════════════════════════
+
+━━ 1 ━━
+[tweet_id: 1000000000000000001]
+[date: 1969-07-20T20:17:00.000Z]
+Apollo 11: landing and first step on the Moon, July 20-21, 1969. The air-to-ground transcript, one line per post, with the mission clock since liftoff in front.
+
+━━ 2 ━━
+[tweet_id: 1000000000000000002]
+[date: 1969-07-20T20:17:57.000Z]
+Houston (Charlie Duke): We copy you down, Eagle.
+
+━━ 3 ━━
+[tweet_id: 1000000000000000003]
+[date: 1969-07-20T20:17:58.000Z]
+Armstrong: Engine arm is off. Houston, Tranquility Base here. The Eagle has landed.
+
+━━ 4 ━━
+[tweet_id: 1000000000000000004]
+[date: 1969-07-20T20:18:06.000Z]
+Houston: Roger, Twan... Tranquility. We copy you on the ground. You got a bunch of guys about to turn blue. We're breathing again. Thanks a lot.
+
+━━ 5 ━━
+[tweet_id: 1000000000000000005]
+[date: 1969-07-20T20:18:16.000Z]
+Aldrin: Thank you.
+
+━━ 6 ━━
+[tweet_id: 1000000000000000006]
+[date: 1969-07-20T20:18:18.000Z]
+Houston: You're looking good here.
+
+━━ 7 ━━
+[tweet_id: 1000000000000000007]
+[date: 1969-07-20T20:18:23.000Z]
+Armstrong: Okay. (To Buzz) Let's get on with it. (To Houston) Okay. We're going to be busy for a minute.
+
+━━ 8 ━━
+[tweet_id: 1000000000000000008]
+[date: 1969-07-21T02:55:38.000Z]
+Armstrong: I'm at the foot of the ladder. The LM footpads are only depressed in the surface about 1 or 2 inches, although the surface appears to be very, very fine grained, as you get close to it. It's almost like a powder. (The) ground mass is very fine.
+
+━━ 9 ━━
+[tweet_id: 1000000000000000009]
+[date: 1969-07-21T02:56:12.000Z]
+Armstrong: Okay. I'm going to step off the LM now.
+
+━━ 10 ━━
+[tweet_id: 1000000000000000010]
+[date: 1969-07-21T02:56:23.000Z]
+Armstrong: That's one small step for (a) man; one giant leap for mankind.
+
+━━ 11 ━━
+[tweet_id: 1000000000000000011]
+[date: 1969-07-21T02:56:30.000Z]
+Source: the Apollo 11 air-to-ground transcript as published in the NASA Apollo Lunar Surface Journal. NASA transcripts are U.S. government works in the public domain.

@@ -1,0 +1,731 @@
+/* ── Admin screen ─────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .adm-root { animation: screen-push 280ms var(--ease-snap); }
+}
+
+
+.adm-root {
+  display: flex;
+  flex-direction: column;
+  /* Management now mounts its own AppHeader (breadcrumb + tab switcher
+     merged into one bar, see AdminScreen) instead of sitting under a
+     separate app.tsx-owned .app-header + its own second .adm-topbar
+     stacked below it -- same "owns its own fixed header, pads for it
+     directly" pattern as the reader screens (reader.css). */
+  height: 100dvh;
+  padding-top: var(--bar-h);
+  background: var(--bg);
+  font-family: 'Geist', 'Inter', 'Pretendard', -apple-system, sans-serif;
+  font-size: var(--font-sm);
+  color: var(--ink);
+}
+
+
+/* Tab row is now .app-breadcrumb__segment-styled (design/css/1-layout.css),
+   unified with the AppBreadcrumb bar right before it instead of its own
+   button CSS (user request, 2026-08-26). .adm-auto-rebuild-toggle's button
+   was removed the same slice -- see AdminScreen's own comment on the
+   `autoRebuild` state for where that preference lives now. */
+
+/* Current tab reads as darker/bolder text only -- no filled background.
+   A solid .is-active pill (var(--ink) bg) was tried first and reported as
+   too heavy visually (user request, 2026-08-27); text weight/color is the
+   same signal the plain ancestor-trail breadcrumb already uses on hover
+   (color: var(--ink) against var(--surface)), just without needing a
+   pointer over it. Non-active tabs sit a shade lighter than a normal
+   breadcrumb segment (--ink-faint instead of --ink-soft) so the active
+   one still reads clearly next to them without a background fill. */
+.adm-tab-nav .app-breadcrumb__segment {
+  color: var(--ink-faint);
+}
+
+/* Same-specificity ties with the shared :hover rule (1-layout.css) resolve
+   by source order -- admin.css loads after it, so the resting-color rule
+   above would otherwise win and silently cancel the shared hover darkening.
+   Restated explicitly here rather than left to depend on layer order. */
+.adm-tab-nav .app-breadcrumb__segment:hover {
+  color: var(--ink);
+}
+
+.adm-tab-nav .app-breadcrumb__segment.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.adm-tab-nav .app-breadcrumb__segment.is-active:hover { color: var(--ink); }
+
+/* Same look as the search page's scope tabs (2026-11-19): no fill on hover / selected, one underline that slides to the
+   selected tab (--tab-x / --tab-w are set from AdminScreen), pinned to the bottom edge of the header bar. */
+.adm-tab-nav { position: relative; align-self: stretch; }
+.adm-tab-nav .app-breadcrumb__segment:hover { background: none; }
+.adm-tab-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--tab-w, 0);
+  transform: translateX(var(--tab-x, 0));
+  background: var(--ink);
+  pointer-events: none;
+}
+
+
+/* Body */
+.adm-content-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+
+.adm-body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+/* SettingsScreen */
+.adm-body > .settings-screen {
+  width: 100%;
+}
+
+
+.adm-book-row.is-active { background: var(--surface); }
+
+
+/* ── Buttons: ONE flat system (user, 2026-10-15) ────────────────────────────────────────────────────
+   A plain button has no border and no fill; hover / press fills it soft grey and darkens the text.
+   `--ghost` and `--secondary` are kept as class names so call sites do not change, but look like a plain button.
+   `--primary` is the one solid action (same look as the Edit screen's Save). `--danger` is a plain button
+   until it matters: red on hover / press where a pointer exists, a muted red all the time on touch screens
+   (no hover there to reveal it). Screens must not restyle these -- add a size class instead. */
+.adm-btn {
+  min-height: var(--adm-control-h);
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s, color .15s, opacity .15s;
+}
+
+.adm-btn:hover:not(:disabled),
+.adm-btn:active:not(:disabled) { background: var(--chip-hover-bg); color: var(--ink); }
+
+.adm-btn:focus-visible { outline: 2px solid var(--accent-focus); outline-offset: 2px; }
+
+.adm-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.adm-btn--sm { height: 28px; min-height: 28px; padding: 0 10px; font-size: var(--font-xs); }
+
+/* The main action is plain inside a row ("|" between buttons, ActionBtn.css); alone it is the one filled button. */
+.adm-btn--primary:only-child { background: var(--ink); color: var(--bg); }
+.adm-btn--primary:only-child:hover:not(:disabled) { background: var(--ink-soft); }
+
+@media (hover: hover) {
+  .adm-btn--danger:hover:not(:disabled),
+  .adm-btn--danger:active:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    color: var(--danger-text);
+  }
+}
+
+@media (hover: none) {
+  .adm-btn--danger { color: var(--danger-text); }
+  .adm-btn--danger:active:not(:disabled) { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+}
+
+.adm-msg {
+  font-size: var(--font-compact);
+}
+
+
+.adm-msg--ok  { color: var(--ok); }
+
+
+.adm-msg--err { color: var(--danger); }
+
+
+/* .adm-chapter-row/.adm-ch-num/.adm-ch-title removed 2026-09-18 -- dead
+   since `4cf0905` ("feat: wire BookEditPage into Admin's BookPanel",
+   2026-08-24) replaced this chapter-list markup with the unified
+   BookEditPage; the CSS was never cleaned up. Confirmed via
+   `git log -p -S"adm-chapter-row" -- '*.tsx'` -- zero .tsx usage since. */
+
+.cep__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+
+.cep__dirty {
+  font-size: var(--font-2xs);
+  color: var(--warn);
+}
+
+
+.cep__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+
+.cep__label {
+  font-size: var(--font-2xs);
+  color: var(--ink-soft);
+}
+
+
+.cep__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 0;
+}
+
+
+.cep__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+
+.cep__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: var(--font-sm);
+  line-height: 1.8;
+  outline: none;
+  cursor: text;
+  word-break: break-all;
+}
+
+
+.cep__body:focus { border-color: var(--accent); }
+
+
+.cep__body p { margin: 0 0 0.8em; }
+
+
+.cep__body p:last-child { margin-bottom: 0; }
+
+/* Pictures of the chapter body (ChapterEditorPanel): a [삽화:] marker is shown as its picture, removed by its own x. */
+.cep__img {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  margin: 0.2em 0;
+}
+.cep__img img,
+.cep__img video {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: var(--r-sm);
+}
+/* [갤러리:] shows its first 4 pictures in a grid (the reader shows 4); one picture fills the row, 2-4 go two per row. */
+.cep__img--gallery { display: block; }
+.cep__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
+  gap: 4px;
+}
+.cep__gallery img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+/* A gallery of one keeps the picture's own proportions instead of a cropped square. */
+.cep__gallery img:only-child {
+  aspect-ratio: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+/* Image files are being dragged over the body: show that it takes them. */
+.cep__body--drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+}
+.cep__img-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: var(--bg);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cep__img-del:hover,
+.cep__img-del:focus-visible { background: var(--danger); }
+
+
+.cep__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+
+/* size/colour from `p p--faint p--sm` on the element */
+/* ── Admin dark mode ─────────────────────────────────────────── */
+
+[data-theme="dark"] .adm-root { background: var(--bg); color: var(--ink); }
+
+
+[data-theme="dark"] .adm-book-row.is-active { background: var(--surface); }
+
+
+[data-theme="dark"] .adm-msg--ok  { color: var(--ok); }
+
+
+[data-theme="dark"] .adm-msg--err { color: var(--danger); }
+
+
+/* ── Op grid variants ───────────────────────────────────────────────────── */
+
+/* .adm-op-card--full removed 2026-09-18 -- dead since `c1777f8` ("feat:
+   redesign merge tab as registry + inbox", 2026-09-06) replaced the old
+   full-width op-card merge tab layout; the CSS was never cleaned up.
+   Confirmed via `git log -p -S"adm-op-card--full" -- '*.tsx'` -- zero
+   .tsx usage since. */
+
+
+/* OperationPlanModal is a <Modal className="adm-plan-modal"> now; the card
+   layout (flex column + max-height) comes from .modal-card, this just
+   widens it past the default --tall 500. */
+.adm-plan-modal { max-width: min(760px, calc(100vw - 32px)); }
+
+
+.adm-plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* the plan summary sits next to the risk pill now (the title moved to
+   the modal head) -- let it take the row, keep the pill at its size. */
+.adm-plan-head .p { flex: 1; min-width: 0; }
+
+
+.adm-plan-risk {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--font-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--bg-2);
+  color: var(--ink-soft);
+}
+
+
+.adm-plan-risk--high {
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-2));
+  color: var(--danger);
+}
+
+
+.adm-plan-warnings {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-2));
+  color: var(--danger);
+  font-size: var(--font-xs);
+  line-height: 1.45;
+}
+
+
+.adm-plan-list {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+
+.adm-plan-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+
+.adm-plan-item:last-child { border-bottom: 0; }
+
+
+.adm-plan-item__title {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+
+.adm-plan-item__summary {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: var(--font-xs);
+  line-height: 1.45;
+}
+
+
+.adm-plan-actions {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: var(--font-xs);
+  line-height: 1.55;
+}
+
+
+.adm-plan-item__warnings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+
+.adm-plan-item__warnings span {
+  padding: 3px 7px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-2));
+  color: var(--danger);
+  font-size: var(--font-2xs);
+}
+
+
+/* size/colour from `p p--faint p--compact` on the element */
+.adm-plan-empty {
+  padding: 28px;
+  text-align: center;
+}
+
+
+/* ── Tab scroll layout ──────────────────────────────────────────────────── */
+
+/* .adm-root is a fixed-height flex column (viewport minus the shared
+   header), so col-scroll scrolls internally here instead of the page. */
+.adm-root .col-scroll {
+  flex: 1;
+  overflow-y: auto;
+  outline: none;
+}
+
+
+/* Inner list rows: dividers only — outer adm-merge-panel provides the container box */
+.adm-merge-list .adm-card {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+
+/* .adm-merge-card .adm-btn--primary (outline-accent) removed 2026-09-17 --
+   confirmed dead: MergePanel.css's .adm-merge-card-actions .adm-btn--primary
+   (equal specificity, loaded later) always won, and that rule's own comment
+   already said so. Its "모두 묶기 stays the only solid-blue CTA" premise was
+   also stale -- MergePanel.css's header-actions override (added later, see
+   that file) made per-row 통합 the emphasised action instead, so nothing
+   in the merge panel is blue anymore either way. */
+
+
+@media (max-width: 900px) {
+
+  .adm-content-shell {
+    position: relative;
+    flex-direction: column;
+  }
+}
+
+
+/* ── Admin shared design system ────────────────────────────────────────────
+   --adm-* tokens are declared in 0-reset.css :root. */
+
+/* Resting content card -- flat --surface tint, hairline, NO shadow
+   (design decision 2026-09-04, "shadow = floating, never resting";
+   DESIGN-primitives.md "Content cards & elevation"). Was --surface-raised
+   (white) + a hardcoded 0 1px 2px shadow -- both dropped. Matches
+   .util-card / .note-card. (The old .adm-card--subtle modifier was a
+   byte-identical no-op after that migration -- removed 2026-09-10.) */
+.adm-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+
+.adm-section-title {
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-sm);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.12px;
+  text-transform: none;
+}
+
+/* Minimal section heading — a flex row so a trigger/badge can sit beside it. */
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-sm);
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+
+/* .op-item__toggle removed from this group 2026-09-18 -- same bug shape
+   as .op-item__run above: OpItem.css (loaded later, owns this class
+   fully) sets explicit `width: 28px`, but this rule's `min-width:
+   var(--adm-control-h)` (34px) still applied on top, so the toggle
+   button rendered 34px wide × 28px tall instead of the square 28x28
+   OpItem.css intended. Confirmed via the built web/styles.css. */
+.adm-icon-btn {
+  width: var(--adm-control-h);
+  height: var(--adm-control-h);
+  min-width: var(--adm-control-h);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.adm-icon-btn:hover:not(:disabled) { background: var(--chip-hover-bg); color: var(--ink); }
+
+/* The shared .icon-btn primitive highlights as a pill; in Management every button highlight is a rounded rectangle, like the
+   Notes page's "..." button (user, 2026-10-31). */
+.adm-root .icon-btn,
+.adm-root .icon-btn--sm { border-radius: var(--r-md); }
+.adm-icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+
+.adm-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--font-compact);
+  font-weight: 600;
+  line-height: 1;
+}
+
+
+.adm-stat-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+
+/* Shared page frame: every tab uses the same full-width canvas and gutters. */
+.adm-root .col-scroll { padding: 16px 20px; }
+
+
+.adm-root .col,
+.adm-root .col--narrow {
+  width: 100%;
+  max-width: var(--adm-content-max);
+  margin-inline: auto;
+}
+
+
+/* .adm-crawl-tab's own full definition (display/flex-direction/gap) lives
+   in CrawlTab.css, which owns it -- this was a redundant partial copy of
+   the same gap:20px value, removed 2026-09-18. */
+
+
+/* tabs that wrap content in .col need flex+gap on the col itself */
+.adm-crawl-tab > .col,
+.adm-series-tab > .col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+
+/* .ops-section__list removed from this rule 2026-09-18 -- OpItem.css
+   (loaded later, owns this class fully) sets its own `gap: 8px`, which
+   always won over this `10px` anyway; the 10px here was just dead,
+   misleading noise (confirmed via the built web/styles.css). */
+/* This whole rule (originally `.op-item, .adm-primary-btn { border-color:
+   var(--line); border-radius: var(--r-lg); }`) removed 2026-09-18 --
+   both classes are fully owned by their own component file (OpItem.css,
+   CrawlTab.css respectively), each already setting an equivalent
+   `border: 1px solid var(--line); border-radius: var(--r-lg);` via its
+   own shorthand. Redundant, not conflicting -- no visual change. */
+
+
+@media (max-width: 767px) {
+
+  .adm-root .col-scroll { padding: 10px; }
+
+  /* Phone: the whole Management type scale one notch down (user 2026-11-19: "the text is too big", then "make the whole
+     Management smaller"); scoped, so tabs, rows, labels, buttons, titles and the editor all shrink together. Fields use 13px
+     (below); iOS Safari keeps 16px, it zooms in on anything smaller. */
+  .adm-root {
+    --adm-card-pad: 14px;
+    --font-2xs: 11px; --font-xs: 11px; --font-compact: 12px; --font-sm: 12px;   /* 11px is the smallest text */
+    --font-md: 15px; --font-lg: 17px; --font-xl: 19px;
+  }
+
+  /* Header on a phone: two rows. Row 1 is the breadcrumb, row 2 a strip of the five tabs, every label whole and
+     the row evenly spread (a single row clipped "Dupes" and pushed "Settings" out when a tab was picked).
+     The fixed header is taller on this screen only: --bar-h moves with it, so the content offset follows. */
+  .adm-root--tabs { --bar-h: 100px; }
+  .adm-root--tabs .app-header { flex-wrap: wrap; align-content: center; gap: 0; padding: 0 10px; }
+  .adm-root--tabs .app-header > .app-breadcrumb:first-child { flex: 1 1 100%; height: 48px; }
+  .adm-root--tabs .app-header__spacer { display: none; }
+  .adm-root .adm-tab-nav { flex: 1 1 100%; order: 2; height: 44px; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .adm-tab-nav::-webkit-scrollbar { display: none; }
+  .adm-root .adm-tab-nav { gap: 0; }
+  .adm-root .adm-tab-nav .app-breadcrumb__segment { flex: 1 0 auto; justify-content: center; height: 100%; padding: 0 10px; border-radius: 0; overflow: visible; text-overflow: clip; }
+  .adm-root .adm-tab-nav .app-breadcrumb__segment.is-active { color: var(--ink); }
+  /* the "/" of the desktop trail becomes a hairline between tabs; the one before the first tab is not needed */
+  .adm-tab-nav .app-breadcrumb__sep { display: block; flex: 0 0 auto; width: 1px; height: 12px; background: var(--line); font-size: 0; }
+  .adm-tab-nav .app-breadcrumb__sep:first-child { display: none; }
+  .adm-root:not(.adm-root--tabs) .app-header__spacer { display: none; }
+
+  /* Touch targets (user request 2026-10-31, every Management tab on a phone): a control is at least 44px high, and a
+     text field uses 13px text (16px on iOS Safari, which zooms the page in when a field with smaller text gets focus). Classes are
+     listed on purpose, not "every input": the Edit page's metadata line (.meta-inline) and big title (.title-input)
+     are inputs that must stay small / large. From 768px nothing here applies. */
+  .adm-root .adm-body .adm-btn,
+  .adm-root .adm-body .btn,
+  .adm-root .adm-body .adm-btn--sm { height: auto; min-height: 44px; }
+  .adm-root .adm-body .icon-btn,
+  .adm-root .adm-body .adm-icon-btn { min-width: 44px; min-height: 44px; }
+  .adm-root .adm-body .field-input,
+  .adm-root .adm-body .field-select,
+  .adm-root .adm-body .adm-input,
+  .adm-root .adm-body .adm-select,
+  .adm-root .adm-body .adm-url-input,
+  .adm-root .adm-body .adm-search,
+  .adm-root .adm-body .adm-toc-search__input { min-height: 44px; font-size: 13px; }
+  .adm-root .series-member__pos { font-size: 13px; }   /* the series position box (series.css sets 16px for every phone) */
+  /* 16px only where it is needed: iOS Safari zooms the page in on a field with smaller text (the rule also matches no other browser) */
+  @supports (-webkit-touch-callout: none) {
+    .adm-root .series-member__pos,
+    .adm-root .adm-body .field-input,
+    .adm-root .adm-body .field-select,
+    .adm-root .adm-body .adm-input,
+    .adm-root .adm-body .adm-select,
+    .adm-root .adm-body .adm-url-input,
+    .adm-root .adm-body .adm-search,
+    .adm-root .adm-body .adm-toc-search__input { font-size: 16px; }
+  }
+  .adm-root .app-breadcrumb__root-btn,
+  .adm-root .app-breadcrumb__root-toggle { height: 44px; }
+}
+
+
+/* ── Management toast ─────────────────────────────────────────
+   Moved here from series/series.css 2026-09-07 -- used by AdminScreen's
+   own toast, not series. */
+.adm-toast {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--font-xs);
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Switching Management tabs (Settings / Crawl / Edit / Merge / Dupes): the new tab fades in. The tab roots are
+   mounted fresh on every switch, so this plays without a wrapper. Opacity only, so scroll containers and sticky
+   bars are untouched. */
+@keyframes adm-tab-in { from { opacity: 0; } to { opacity: 1; } }
+.adm-body > * { animation: adm-tab-in 180ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .adm-body > * { animation: none; } }
+
+/* Motion (skipped for prefers-reduced-motion): the tab underline slides, the toast rises in, buttons give on press. */
+@media (prefers-reduced-motion: no-preference) {
+  .adm-tab-nav::after { transition: transform var(--dur) var(--ease-snap), width var(--dur) var(--ease-snap); }
+  .adm-toast { animation: toast-in 200ms var(--ease) both; }
+  .adm-btn { transition: background-color .15s, color .15s, opacity .15s, transform 120ms var(--ease); }
+  .adm-btn:active:not(:disabled) { transform: scale(.97); }
+}
+/* a mouse click never leaves a ring on a Management button (the keyboard ring stays) */
+.adm-root button:focus:not(:focus-visible) { outline: none; }
+
+/* The registry reset: last thing in the Series tab, red even at rest. */
+.adm-merge-danger {
+  margin-top: var(--space-6, 24px);
+  padding-top: var(--space-4, 16px);
+  border-top: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.adm-merge-danger-desc { color: var(--danger-text); margin: 0; }
+.adm-merge-danger-btn {
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  font-weight: 600;
+}

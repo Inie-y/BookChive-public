@@ -1,0 +1,53 @@
+{
+  "bookmarks": [],
+  "highlights": [
+    {
+      "bookAuthor": "Arthur Conan Doyle",
+      "bookTitle": "A Scandal in Bohemia",
+      "chapter": "0",
+      "chapter_id": "manual_0cc6d490474b83ed::0",
+      "color": "yellow",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s1d3b7386026",
+      "note": "The opening line: one sentence that sets up the whole story.",
+      "selected_text": "To Sherlock Holmes she is always the woman.",
+      "text": "To Sherlock Holmes she is always the woman."
+    },
+    {
+      "bookAuthor": "Arthur Conan Doyle",
+      "bookTitle": "A Scandal in Bohemia",
+      "chapter": "0",
+      "chapter_id": "manual_0cc6d490474b83ed::0",
+      "color": "green",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s1d9ccd62d9b",
+      "note": "Holmes in one line: seeing and observing are different things.",
+      "selected_text": "You see, but you do not observe.",
+      "text": "You see, but you do not observe."
+    },
+    {
+      "bookAuthor": "Arthur Conan Doyle",
+      "bookTitle": "A Scandal in Bohemia",
+      "chapter": "0",
+      "chapter_id": "manual_0cc6d490474b83ed::0",
+      "color": "blue",
+      "createdAt": "2026-11-21T04:58:17.000Z",
+      "id": "s26d3426181e",
+      "note": "A rule worth keeping outside of detective stories too.",
+      "selected_text": "It is a capital mistake to theorise before one has data.",
+      "text": "It is a capital mistake to theorise before one has data."
+    }
+  ],
+  "notes": [],
+  "updated_at": 1795237099646,
+  "id": "manual_0cc6d490474b83ed",
+  "comments": [
+    {
+      "id": "mc8a57076c6",
+      "text": "A classic: short, clever, and easy to start with.",
+      "createdAt": "2026-11-21T04:58:19Z"
+    }
+  ],
+  "rating": 5.0,
+  "rating_at": 1795237099644
+}

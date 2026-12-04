@@ -1,0 +1,41 @@
+{
+  "bookmarks": [],
+  "highlights": [
+    {
+      "bookAuthor": "Wikinews contributors",
+      "bookTitle": "NSW DCCEEW researchers discover critically endangered Leadbeater's possum in Kosciuszko National Park, Australia",
+      "chapter": "0",
+      "chapter_id": "web_nsw_dcceew_researchers_discover__d0b6afc7::0",
+      "color": "yellow",
+      "createdAt": "2026-11-21T05:02:43.000Z",
+      "id": "s1b528aa6f4",
+      "note": "A researcher who looked for it 35 years ago found nothing.",
+      "selected_text": "never saw one in the park",
+      "text": "never saw one in the park"
+    },
+    {
+      "bookAuthor": "Wikinews contributors",
+      "bookTitle": "NSW DCCEEW researchers discover critically endangered Leadbeater's possum in Kosciuszko National Park, Australia",
+      "chapter": "0",
+      "chapter_id": "web_nsw_dcceew_researchers_discover__d0b6afc7::0",
+      "color": "green",
+      "createdAt": "2026-11-21T05:02:43.000Z",
+      "id": "s113fd74fc79",
+      "note": "Called that because one is so hard to spot in the wild.",
+      "selected_text": "fairy possum",
+      "text": "fairy possum"
+    }
+  ],
+  "notes": [],
+  "updated_at": 1795237364145,
+  "id": "web_nsw_dcceew_researchers_discover__d0b6afc7",
+  "comments": [
+    {
+      "id": "m5a44fcb4c8",
+      "text": "Short and calm. A good example of a web article.",
+      "createdAt": "2026-11-21T05:02:44Z"
+    }
+  ],
+  "rating": 4.0,
+  "rating_at": 1795237364142
+}

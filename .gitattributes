@@ -1,0 +1,2 @@
+# Keep documentation line endings stable across Windows/macOS/Linux.
+*.md text eol=lf

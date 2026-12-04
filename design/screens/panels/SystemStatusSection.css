@@ -1,0 +1,41 @@
+/* ── Settings > Status (SystemStatusSection.tsx) ────────────────────────────
+   Inside .settings-screen the .util-card is flat, so rows carry their own hairlines
+   (same pattern as the queued-operations list). */
+
+.sys-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.sys-row:last-child { border-bottom: none; }
+
+.sys-row__main { flex: 1; min-width: 0; }
+
+.sys-row__label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sys-row__note {
+  margin-top: 2px;
+  font-size: var(--font-xs);
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.sys-row__value {
+  flex-shrink: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.sys-row__value--ok   { color: var(--ok); }
+.sys-row__value--warn { color: var(--ink); }
+.sys-row__value--bad  { color: var(--danger); }
+.sys-row__value--dim  { color: var(--ink-faint); font-weight: 500; }

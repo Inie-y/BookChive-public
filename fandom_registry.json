@@ -1,0 +1,27 @@
+{
+  "Sample Band": {
+    "aliases": [
+      "sampleband"
+    ],
+    "pairings": [
+      {
+        "name": "HanaDuri",
+        "members": [
+          "Hana",
+          "Duri"
+        ],
+        "symmetric": true
+      }
+    ],
+    "members": [
+      {
+        "name": "Hana",
+        "aliases": []
+      },
+      {
+        "name": "Duri",
+        "aliases": []
+      }
+    ]
+  }
+}

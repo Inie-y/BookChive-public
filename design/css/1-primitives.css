@@ -1,0 +1,726 @@
+/* ── Page bar — unified header for every screen ──────────────────────────
+ * Usage: <header className="page-bar">
+ *          <button className="icon-btn"> ← back </button>
+ *          <span className="page-bar__title">Screen name</span>
+ *          <span className="page-bar__spacer" />
+ *          ... action buttons ...
+ *        </header>
+ * For reader (hides on scroll): add class "page-bar--hidden"
+ * ──────────────────────────────────────────────────────────────────────── */
+.page-bar {
+  display: flex;
+  align-items: center;
+  height: var(--bar-h);
+  padding: 0 var(--pad);
+  gap: 4px;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.page-bar--hidden {
+  transform: translateY(-110%);
+  pointer-events: none;
+  transition: transform 0.22s var(--ease);
+}
+
+.page-bar__title {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.224px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.page-bar__spacer { flex: 1; }
+
+/* Show divider + elevation when scrolled */
+.page-bar.page-bar--scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* Buttons */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--r-md);
+  color: var(--ink-soft);
+  background: transparent;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-btn:active,
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+.icon-btn--sm {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+}
+
+.hidden-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 var(--pad-lg);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  background: transparent;
+  color: var(--ink);
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Same look as ActionBtn.css: flat, near-square, no shadow; a fill only on hover / press. */
+.btn:hover:not(:disabled) { background: var(--chip-hover-bg); }
+.btn:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.btn:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+.btn--ghost { color: var(--ink-soft); }
+.btn--ghost:hover:not(:disabled) { color: var(--ink); }
+/* The main action is plain inside a row (a "|" separates the buttons, see ActionBtn.css); alone it is the one filled button. */
+.btn--primary:only-child,
+.btn--ink:only-child,
+.btn--strong:only-child { background: var(--ink); color: var(--bg); }
+.btn--primary:only-child:hover:not(:disabled),
+.btn--ink:only-child:hover:not(:disabled),
+.btn--strong:only-child:hover:not(:disabled) { background: var(--ink-soft); }
+.btn--danger { color: var(--danger-text); }
+.btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.btn--sm {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-md);
+  font-size: var(--font-sm);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Form fields */
+/* .adm-field/.adm-textarea removed from these 3 rules 2026-09-18 -- dead
+   since `4cf0905` ("feat: wire BookEditPage into Admin's BookPanel",
+   2026-08-24), the same commit that orphaned .adm-chapter-row/.adm-ch-*
+   in admin.css (see that fix's own entry). `git log -p -S"adm-field" --
+   '*.tsx'` shows 9 removed call sites, all from that one commit; zero
+   since. */
+.form-textarea,
+.adm-search,
+.adm-url-input {
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+/* Neutral focus (2026-11-05, user: "I don't like the border turning blue while I write"): the same gray hairline
+   .field-input uses. Affects every .form-textarea (comment / note / fix editors) and the admin search + URL inputs. */
+.form-textarea:focus,
+.adm-search:focus,
+.adm-url-input:focus {
+  border-color: var(--ink-faint);
+  background: var(--bg-card);
+}
+
+.form-textarea::placeholder,
+.adm-search::placeholder,
+.adm-url-input::placeholder {
+  color: var(--ink-faint);
+}
+
+/* Labeled field — <label class="field"><span class="field__label">…</span>
+   <input class="field-input">  (or .field-select for a <select>).
+   Shared by Modal.tsx dialogs (series) and the reader TTS
+   picker. Sunken --bg-2 control, hairline appears on focus only. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.field__label .req { color: var(--ink-soft); }
+.field-input,
+.field-select {
+  width: 100%;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: var(--font-compact);
+  color: var(--ink);
+  background: var(--bg-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  outline: none;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.field-input::placeholder { color: var(--ink-faint); }
+
+/* Search box: the .field-input look (fill, --r-sm, quiet focus border) with a leading icon and an optional trailing
+   clear button. No placeholder: the icon says what it is. Used by the header search and the search page. */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 3px 0 11px;
+  background: var(--bg-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.search-field:focus-within {
+  /* no border on focus (user 2026-11-19): focus shows as the fill going from grey to white */
+  background: var(--bg-card);
+}
+.search-field__icon { flex-shrink: 0; color: var(--ink-faint); }
+.search-field__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-compact);
+  color: var(--ink);
+}
+.field-input:focus,
+.field-select:focus {
+  border-color: var(--ink-faint);
+  background: var(--bg-card);
+}
+
+/* Badges */
+.adult-mark,
+.badge-19 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  border: none;
+  background: var(--tag-adult-color);
+  color: var(--tag-adult-bg);
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+[data-small="1"].adult-mark,
+[data-small="1"].badge-19 {
+  min-width: 18px;
+  height: 15px;
+  font-size: 8.5px;
+  padding: 0 5px;
+  margin-right: 4px;
+}
+
+/* Dividers / empty states */
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0 var(--pad);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 64px var(--pad);
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+/* empty-state <p> uses `p p--faint` (see .p primitive below) */
+
+/* Interactive rows */
+.book-row,
+.sheet-row,
+.toc-item,
+.adm-book-row,
+.series-card {
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.book-row:hover,
+.sheet-row:hover,
+.toc-item:hover,
+.adm-book-row:hover {
+  background: var(--bg-2);
+}
+
+.series-card:active {
+  background: var(--surface);
+}
+
+.book-row:last-child,
+.sheet-row:last-child {
+  border-bottom: none;
+}
+
+/* ── Entity row: author avatar + stacked title/sub ──────────── */
+/* Shared BEM sub-elements used in notes group header. */
+
+.entity-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.entity-row__title {
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* size/colour from `p p--faint p--sm` on the element (.p primitive below) */
+.entity-row__sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.entity-row__aside {
+  flex-shrink: 0;
+}
+
+/* ── Compact list row: space-minimized, mobile-first list row ──────────
+ * Unlike .entity-row (avatar as a persistent left column for the whole
+ * row height), the avatar here sits inline with name/date/handle on line
+ * 1 only — every line below (title/excerpt/tags/meta) runs full width
+ * with no left indent. Use where vertical density matters more than a
+ * persistent avatar column, e.g. a work's Series / Other Works lists. */
+
+.compact-list-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* a <button> row shrink-wraps its content and centres text by default; both are no-ops on the <div> rows */
+  width: 100%;
+  text-align: left;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.compact-list-row:last-child { border-bottom: none; }
+.compact-list-row:hover,
+.compact-list-row.is-current { background: var(--bg-2); }
+
+.compact-list-row__title {
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+  letter-spacing: -0.374px;
+  margin: 0;
+}
+
+/* size/colour from `p p--faint p--sm`; compound selector so margin-top
+   wins over .p's `margin: 0` (defined later in this file). */
+.compact-list-row .compact-list-row__meta {
+  margin-top: 2px;
+}
+
+/* ── Content tag ─────────────────────────────────────────── */
+/* Single primitive: .tag + .tag--adult + .tag--link.        */
+/* No # prefix — text is rendered as-is from data.           */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-base);
+  font-size: var(--font-2xs);
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: none;
+  white-space: nowrap;
+}
+
+.tag--link {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.tag--link:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+/* a clickable "19" stays amber on hover (the generic .tag--link:hover would turn it grey) */
+.tag--adult.tag--link:hover { background: var(--tag-adult-bg); color: var(--tag-adult-color); filter: brightness(0.96); }
+
+.tag--adult {
+  color: var(--tag-adult-color);   /* near-white amber in light mode (#FFEDCF), dark brown in dark mode; the token decides */
+  background: var(--tag-adult-bg);
+  font-weight: 600;
+}
+
+/* Wrapping tag container — use instead of per-screen det-fandom-row / det-tags */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Loading spinner — one rotating arc, no faint track ("선 하나가 가장 깔끔").
+   The single loading motion across the whole app: SyncToast, LongOpChip,
+   and the first-home-load library empty state. Default 18px; add
+   .bc-spinner--sm (14px) inside toasts / chips. Replaced every old
+   <progress> "loading" bar (2026-09-04) — reading-progress <progress>
+   elements (book cards, library hero) are a different thing and stay. */
+.bc-spinner {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.bc-spinner--sm {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-spinner { animation-duration: 1.4s; }
+}
+
+/* ── Screen shell ─────────────────────────────────────────────
+   Every screen root's JSX already carries a `screen` class alongside its
+   own name (`className="screen author-screen"`, etc. -- 7 of 9 screen
+   roots had it; search-screen and add-screen were missing it, fixed
+   alongside this) but no CSS ever targeted bare `.screen` -- dead markup
+   left from an earlier pass. Each screen then redeclared the exact same
+   3 lines itself (author.css, library.css, panels.css .detail-screen,
+   series.css .series-screen, reader.css .reader-screen, and
+   5-screens.css's own search/add/notes/settings group). Consolidated
+   here 2026-09-17: `.screen` now does the shared part for free, no
+   selector list to maintain as screens are added. Only genuine
+   per-screen deltas (height, min-height, position) stay in each
+   screen's own file. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+@keyframes screen-push {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes screen-pop {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* push (forward) — new screen slides in from the right */
+  [data-nav-dir="push"] .library-screen,
+  [data-nav-dir="push"] .reader-screen,
+  [data-nav-dir="push"] .detail-screen,
+  [data-nav-dir="push"] .series-screen,
+  [data-nav-dir="push"] .notes-screen,
+  [data-nav-dir="push"] .settings-screen,
+  [data-nav-dir="push"] .author-screen,
+  [data-nav-dir="push"] .search-screen {
+    animation: screen-push var(--dur-screen) var(--ease-snap);
+    will-change: transform, opacity;
+  }
+
+  /* pop (back) — new screen slides in from the left */
+  [data-nav-dir="pop"] .library-screen,
+  [data-nav-dir="pop"] .reader-screen,
+  [data-nav-dir="pop"] .detail-screen,
+  [data-nav-dir="pop"] .series-screen,
+  [data-nav-dir="pop"] .notes-screen,
+  [data-nav-dir="pop"] .settings-screen,
+  [data-nav-dir="pop"] .author-screen,
+  [data-nav-dir="pop"] .search-screen {
+    animation: screen-pop var(--dur-screen) var(--ease-snap);
+    will-change: transform, opacity;
+  }
+}
+
+/* ── Scroll column — used across all screens ─────────────────────────────
+ * Body is the scroll container. col-scroll provides overflow clipping only.
+ * Centering is done by .col itself via margin: auto — no flex dependency.
+ * Admin overrides this to restore overflow-y: auto (admin has its own 100dvh lock).
+ * ──────────────────────────────────────────────────────────────────────── */
+.col-scroll {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.col {
+  width: 100%;
+  max-width: 730px;
+  margin: 0 auto;
+  padding: 16px var(--pad-lg) 24px;
+}
+
+.col--narrow {
+  max-width: 730px;
+}
+
+/* ── Heading primitives — .h1 / .h2 / .h3 / .h4 ────────────────────────
+ * The ONE sanctioned text-hierarchy scale. Size-DESCENDING (h1 > h2 > h3 > h4)
+ * as of 2026-09-06 — reordered from the 2026-09-03 "semantic-depth-first"
+ * scheme (which made .h1 the smallest) per user: nothing actually used .h1
+ * as a breadcrumb, so the inverted sizes only surprised readers. Every
+ * usage kept its exact px through the reorder — the numbers moved, not the
+ * pixels.
+ *   .h1  24px — a screen's main title            — "파일 정보" (file-detail)
+ *   .h2  21px — a major section / sub-group title — "이어 읽기" hero card,
+ *              "같은 작가의 다른 작품", "비슷한 작품", "작품 목록", "음성 (TTS)"
+ *   .h3  14px — a compact section title           — library home
+ *              "내 서재" / "이어 읽기" / "컬렉션"
+ *   .h4  12px — a small faint label; add .h4--row for a trailing
+ *              count/action on the same line — search facet headers,
+ *              settings group labels
+ * Class-only by design (Anti-Spaghetti Rule 9 forbids new global h1..h6
+ * element selectors). Screens add their own margin/padding around the class.
+ * Wired to the --font-* scale in 0-reset.css, NOT DESIGN.md's `typography:`
+ * YAML (unconsumed spec — no CSS var()s it, raw px banned here).
+ * Replaces the old .section-lbl / .section-lbl--row / .section-lbl--flush
+ * (all removed 2026-09-06) and the per-screen .lib-section-lbl.
+ * Usage: <div className="h1">파일 정보</div>, <div className="h4 h4--row">…</div>
+ * ──────────────────────────────────────────────────────────────────────── */
+.h1,
+.h2,
+.h3,
+.h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.h1, .h2, .h3 { color: var(--ink); }
+
+.h1 {
+  font-size: var(--font-xl);
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+
+.h2 {
+  font-size: var(--font-lg);
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+}
+
+.h3 {
+  font-size: var(--font-sm);
+  letter-spacing: 0;
+}
+
+.h4 {
+  font-size: var(--font-xs);
+  letter-spacing: 0;
+  color: var(--ink-faint);
+}
+
+/* .h4 + a trailing count/action on the same line (was .section-lbl--row) */
+.h4--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 8px;
+}
+
+/* ── Body / prose text — .p (+ tone variants) ──────────────────────────
+ * The counterpart to .h1-.h4 for reading text: a highlighted passage, a
+ * note, a description, an empty-state line. `margin: 0` like the headings;
+ * the screen owns spacing. Callers override line-height (1.5-1.7 by
+ * context) and add layout (padding, border, background) on top.
+ *   .p         primary reading text        — var(--ink)
+ *   .p--soft   secondary / a user's note   — var(--ink-soft)
+ *   .p--faint  meta / caption / timestamps — var(--ink-faint)
+ *   .p--sm      drop to 12px (--font-xs; pairs with any tone)
+ *   .p--compact drop to 13px (--font-compact; dense admin/table text)
+ * Added 2026-09-06 (user). Screens still carry ~200 ad-hoc font-size:
+ * var(--font-sm|xs|compact) rules -- migrating those onto .p is a tracked
+ * sweep, not done in one pass; new prose should use .p from here on.
+ * ──────────────────────────────────────────────────────────────────────── */
+.p {
+  margin: 0;
+  font-size: var(--font-sm);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.p--soft  { color: var(--ink-soft); }
+.p--faint { color: var(--ink-faint); }
+.p--sm      { font-size: var(--font-xs); }
+.p--compact { font-size: var(--font-compact); }  /* 13px -- dense admin/table contexts */
+
+/* ── Filter pill — shared filter/toggle chip ─────────────────────────────
+ * The single "selected" look for filter rows: monochrome black fill
+ * (--chip-selected-bg / --chip-selected-fg) + weight 600; hover =
+ * --chip-hover-bg. Canonical class: .filter-pill. `.lib-kind-pill` (home kind filter) is an alias on existing
+ * markup, grouped in here so the shared base + hover + selected policy has ONE source. Per-screen deltas (height,
+ * padding, idle background, idle weight, :active) stay in the screen CSS.
+ * Usage: <button className="filter-pill is-on">Label</button>
+ * ──────────────────────────────────────────────────────────────────────── */
+.filter-pill,
+.lib-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-base);
+  font-size: var(--font-xs);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.filter-pill:hover,
+.lib-kind-pill:hover { background: var(--chip-hover-bg); color: var(--ink); }
+
+.filter-pill.is-on, .filter-pill.is-active {
+  background: var(--chip-selected-bg);
+  color: var(--chip-selected-fg);
+  font-weight: 600;
+}
+/* .lib-kind-pill.is-on used to share the black-chip selected look above;
+   it now has its own weight-only .is-on in screens/library/library.css
+   (user 2026-09-06). The old black-chip style is kept there too, commented
+   out right next to the new one ("OLD VERSION"), in case it's wanted back. */
+
+
+/* ── Memo box ───────────────────────────────────────────────────
+   Flat rounded gray surface for "the user's own note about X" --
+   promoted here 2026-10-01 when the Library list card grew a passive
+   rating+memo summary (design/components/LibraryCards.tsx
+   .feed-card__rating-memo) and needed the exact visual the Notes page's
+   per-highlight memo already uses (notes.css .note-memo). Values copied
+   verbatim from .note-memo, not changed; .note-memo/.note-group-memo
+   themselves were left as-is in this slice (small follow-up TODO to
+   migrate them onto this primitive instead of keeping 2 copies of the
+   same declaration). */
+.memo-box {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* ── Star rating ──────────────────────────────────────────────
+   design/star-rating.tsx -- used by BookDetailScreen / LibraryCards /
+   LibrarySheets. Moved here from series/series.css 2026-09-07 (it was
+   never series-specific, just happened to live there). */
+
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-slot {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s, color 0.1s;
+}
+.star-slot:hover {
+  color: var(--accent);
+  transform: scale(1.2);
+}
+.star-slot:active {
+  transform: scale(0.95);
+}
+.star-rating.is-readonly .star-slot {
+  cursor: default;
+  pointer-events: none;
+}
+
+.star-value {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-left: 4px;
+}
+
+/* 18px is below the ~44px touch-target guideline for an interactive
+   control -- widen the tap area on phones without growing the visible star. */
+@media (max-width: 767px) {
+  .star-slot { width: 32px; height: 32px; }
+}
+

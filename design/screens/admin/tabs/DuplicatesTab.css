@@ -1,0 +1,106 @@
+/* ── Duplicates tab ─────────────────────────────────────────────────────── */
+
+/* The two copies are compared row by row, side by side on a phone too (stacked cards hid one copy while the other was read).
+   A row whose two values differ is marked: the eye goes straight to what separates the copies. */
+.adm-dup-pair {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  margin: 12px 0;
+  padding: 12px;
+}
+.adm-dup-pair__note { margin: 0 0 8px; }
+
+.adm-dup-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.adm-dup-row { display: contents; }
+.adm-dup-row__label {
+  grid-column: 1 / -1;
+  margin: 12px 0 3px;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.adm-dup-cell { min-width: 0; padding-right: 10px; font-size: var(--font-sm); color: var(--ink-faint); overflow-wrap: anywhere; }
+.adm-dup-cell:last-child { padding: 0 0 0 10px; border-left: 1px solid var(--line); }
+.adm-dup-row--head .adm-dup-cell { padding-bottom: 6px; }
+.adm-dup-row.is-diff .adm-dup-cell { color: var(--ink); }
+.adm-dup-row.is-diff .adm-dup-row__label { color: var(--ink); }
+.adm-dup-row.is-diff .adm-dup-row__label::after { content: " · differs"; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* "Copy A" / "Copy B" */
+.adm-dup-side__tag { font-size: var(--font-xs); font-weight: 700; color: var(--ink); }
+.adm-dup-side__title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.adm-dup-series { color: var(--ink-soft); font-weight: 600; }
+
+.adm-dup-id { font-size: var(--font-xs); color: var(--ink-faint); overflow-wrap: anywhere; }
+
+.adm-dup-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.adm-dup-chip { font-size: var(--font-2xs); padding: 1px 6px; border-radius: var(--r-pill); border: 1px solid var(--line); }
+.adm-dup-chip--has { color: var(--ink); background: var(--bg-2); }
+.adm-dup-chip--missing { color: var(--ink-faint); text-decoration: line-through; }
+
+.adm-dup-excerpt {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.adm-dup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* "Keep A" / "Keep B" side by side, each under its own copy; the "take its info" variants sit under them. */
+.adm-dup-keeps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.adm-dup-keeps .adm-btn { width: 100%; height: 44px; min-height: 44px; font-size: var(--font-sm); }
+.adm-dup-keeps .adm-dup-keep { font-weight: 600; }
+.adm-dup-keeps .adm-dup-keep-fill { height: auto; padding: 6px 8px; font-size: var(--font-xs); line-height: 1.25; white-space: normal; }
+.adm-dup-dismiss { width: 100%; height: 44px; min-height: 44px; margin-top: 8px; font-size: var(--font-sm); }
+.adm-dup-notice { margin: 4px 0 0; }
+
+
+/* "Possible duplicates": the low-confidence tier, folded under the sure ones. Flat: a text row, no box. */
+.adm-dup-possible { margin-top: 20px; }
+.adm-dup-possible > summary { display: flex; flex-direction: column; gap: 2px; cursor: pointer; list-style: none; font-weight: 600; color: var(--ink-soft); }
+.adm-dup-possible > summary::-webkit-details-marker { display: none; }
+.adm-dup-possible > summary:hover { color: var(--ink); }
+/* a chevron says the row opens (the marker was hidden and nothing else showed it); it flips when open */
+.adm-dup-possible > summary { position: relative; padding-right: 28px; }
+.adm-dup-possible > summary::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.adm-dup-possible[open] > summary::after { top: 9px; transform: rotate(-135deg); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes adm-rise { from { opacity: 0; transform: translateY(6px); } }
+  .adm-dup-possible > summary::after { transition: transform var(--dur) var(--ease), top var(--dur) var(--ease); }
+  .adm-dup-possible[open] > :not(summary) { animation: adm-rise 220ms var(--ease) both; }
+}
+.adm-dup-pair__note { margin: 0 0 8px; }
+
+/* what the user made on a copy (highlights, notes, rating, comment): quiet when empty, readable when there is something to keep */
+.adm-dup-userdata { font-size: var(--font-xs); color: var(--ink-faint); }
+.adm-dup-userdata--has { color: var(--ink); font-weight: 600; }
+
+@media (min-width: 768px) {
+  .adm-dup-pair { padding: 14px 16px; }
+  .adm-dup-cell { padding-right: 14px; }
+  .adm-dup-cell:last-child { padding-left: 14px; }
+  .adm-dup-keeps { grid-template-columns: 1fr 1fr; gap: 6px 0; }
+  .adm-dup-keeps > :nth-child(even) { margin-left: 15px; }
+  .adm-dup-keeps .adm-btn,
+  .adm-dup-dismiss { width: auto; height: 28px; min-height: 28px; font-size: var(--font-xs); }
+  .adm-dup-keeps .adm-btn { justify-self: start; }
+  .adm-dup-keeps .adm-dup-keep-fill { height: auto; min-height: 28px; }
+  .adm-dup-dismiss { margin-top: 6px; }
+}

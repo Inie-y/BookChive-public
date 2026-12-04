@@ -1,0 +1,78 @@
+/* The reader's floating selection / highlight / image panel (SelPanel.tsx). Fixed to the viewport, so no phone-frame dependency. */
+.sel-panel {
+  position: fixed;
+  left: var(--sel-x, 50%);
+  top: var(--sel-y, 0);
+  transform: translateX(-50%) translateY(-100%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  /* Opaque card colour: body text sits right behind it. */
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  z-index: var(--z-toast);
+  white-space: nowrap;
+  pointer-events: auto;
+  max-width: calc(100vw - 32px);
+}
+
+/* Touch: the browser draws its own selection menu above the text, so the bar sits near the bottom. */
+.sel-panel--bottom {
+  top: auto;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  transform: translateX(-50%);
+}
+
+/* A column next to a highlight; placed by JS (popupPlacement.ts) and kept inside the visible area. */
+.sel-panel--card {
+  left: var(--hl-left, 8px);
+  top: var(--hl-top, 8px);
+  transform: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  border-radius: var(--r-md);
+}
+
+/* The image note editor sits at the top so the phone keyboard never covers it. */
+.sel-panel--top {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  border-radius: var(--r-md);
+}
+
+.sel-panel__preview {
+  padding: 10px 14px 4px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sel-panel__actions { display: flex; align-items: center; gap: 2px; padding: 0 4px; }
+.sel-panel__actions--end { justify-content: flex-end; }
+
+.sel-panel__editor { min-width: 240px; padding: 10px 8px 4px; display: flex; flex-direction: column; gap: 8px; }
+.sel-panel__editor .sel-panel__actions { padding: 0; }
+
+.sel-panel__input {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 10px;
+  border-radius: var(--r-base);
+  font-size: var(--font-sm);
+  resize: none;
+}
+
+.sel-divider { width: 1px; height: 20px; background: var(--line); flex-shrink: 0; }
